@@ -35,6 +35,17 @@ const SHEETS_API_BASE = "https://sheets.googleapis.com/v4/spreadsheets";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
 const SHEETS_SCOPE = "https://www.googleapis.com/auth/spreadsheets";
 
+function formatPrivateKey(raw: string): string {
+  let key = raw.trim();
+  if (
+    (key.startsWith('"') && key.endsWith('"')) ||
+    (key.startsWith("'") && key.endsWith("'"))
+  ) {
+    key = key.slice(1, -1).trim();
+  }
+  return key.replace(/\\n/g, "\n").trim();
+}
+
 function readConfig(): GoogleSheetsConfig {
   const spreadsheetId = process.env.GOOGLE_SHEETS_SPREADSHEET_ID?.trim();
   const serviceAccountEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL?.trim();
@@ -52,7 +63,7 @@ function readConfig(): GoogleSheetsConfig {
   return {
     spreadsheetId,
     serviceAccountEmail,
-    privateKey: rawPrivateKey.replace(/\\n/g, "\n"),
+    privateKey: formatPrivateKey(rawPrivateKey),
     cacheTtlMs: Number.isFinite(parsedCacheTtl) && parsedCacheTtl >= 0 ? parsedCacheTtl : 15000,
   };
 }

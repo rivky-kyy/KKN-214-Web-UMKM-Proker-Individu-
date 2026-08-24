@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --green-950: #123b2a;
+    --green-900: #174c36;
+    --green-800: #1c6244;
+    --green-100: #e6f1ea;
+    --cream: #fbf7ee;
+    --cream-deep: #f2eadb;
+    --terracotta: #bd643f;
+    --ink: #1d2722;
+    --muted: #68746e;
+    --line: #dde3df;
+    --white: #ffffff;
+    --danger: #b91c1c;
+    --warning: #b45309;
+  }
+
+  body {
+    background-color: #fbf7ee;
+    color: #1d2722;
+    font-family: var(--font-plus-jakarta-sans), 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Accessible focus styling */
+  *:focus-visible {
+    outline: 2px solid #1c6244;
+    outline-offset: 2px;
+  }
+}
+
+/* Micro-animations and transitions */
+.transition-smooth {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Minimum accessible touch target */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* Hide scrollbar for horizontal category scrolling on mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "incremental": false,
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "target": "ES2022",
+    "outDir": ".test-build"
+  },
+  "include": [
+    "scripts/test-data-layer.ts",
+    "src/db/schema.ts",
+    "src/db/store.ts",
+    "src/db/memory-store.ts",
+    "src/db/google-sheets-store.ts",
+    "src/db/validate-database.ts",
+    "src/lib/auth/password.ts",
+    "spreadsheet/seed-data.json"
+  ]
+}

@@ -1,0 +1,705 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { submitRegistrationAction, SubmitRegistrationData } from "@/domain/submissions/actions";
+import { formatRupiah } from "@/lib/utils/format";
+import Link from "next/link";
+import {
+  User,
+  Store,
+  MapPin,
+  Package,
+  CheckCircle2,
+  ArrowRight,
+  ArrowLeft,
+  Save,
+  ShieldCheck,
+  Clock,
+  AlertCircle,
+} from "lucide-react";
+
+interface Category {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+interface RegistrationWizardProps {
+  categories: Category[];
+  hamlets: string[];
+}
+
+export function RegistrationWizard({ categories, hamlets }: RegistrationWizardProps) {
+  const [step, setStep] = useState(1);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [successData, setSuccessData] = useState<{ submissionId: string; umkmName: string } | null>(null);
+
+  // Form State
+  const [formData, setFormData] = useState<SubmitRegistrationData>({
+    owner: {
+      fullName: "",
+      phone: "",
+      email: "",
+      password: "",
+    },
+    umkm: {
+      name: "",
+      categoryId: categories[0]?.id || "",
+      summary: "",
+      description: "",
+      coverImage: "https://images.unsplash.com/photo-1542838132-92c53300491e?w=800&auto=format&fit=crop&q=80",
+      logoImage: "",
+    },
+    location: {
+      hamlet: hamlets[0] || "Kaligondang",
+      addressLine: "",
+      addressPublic: true,
+    },
+    contact: {
+      whatsapp: "",
+      phonePublic: true,
+    },
+    product: {
+      name: "",
+      priceAmount: 20000,
+      description: "",
+      imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80",
+    },
+  });
+
+  // Load draft from localStorage if available
+  useEffect(() => {
+    try {
+      const savedDraft = localStorage.getItem("umkm_registration_draft");
+      if (savedDraft) {
+        setFormData(JSON.parse(savedDraft));
+      }
+    } catch {}
+  }, []);
+
+  const saveDraftLocally = () => {
+    try {
+      localStorage.setItem("umkm_registration_draft", JSON.stringify(formData));
+      alert("Draf pengajuan Anda berhasil disimpan di browser!");
+    } catch {}
+  };
+
+  const stepsConfig = [
+    { num: 1, label: "Data Pemilik", icon: User },
+    { num: 2, label: "Profil UMKM", icon: Store },
+    { num: 3, label: "Lokasi & Kontak", icon: MapPin },
+    { num: 4, label: "Produk Pertama", icon: Package },
+    { num: 5, label: "Tinjau & Kirim", icon: CheckCircle2 },
+  ];
+
+  const handleNext = () => {
+    setErrorMessage("");
+    // Validasi sederhana per tahap
+    if (step === 1) {
+      if (!formData.owner.fullName || !formData.owner.phone || !formData.owner.email) {
+        setErrorMessage("Mohon lengkapi nama lengkap, nomor telepon, dan email.");
+        return;
+      }
+    } else if (step === 2) {
+      if (!formData.umkm.name || !formData.umkm.summary || !formData.umkm.description) {
+        setErrorMessage("Mohon lengkapi nama usaha, ringkasan, dan cerita usaha.");
+        return;
+      }
+    } else if (step === 3) {
+      if (!formData.location.addressLine || !formData.contact.whatsapp) {
+        setErrorMessage("Mohon lengkapi alamat usaha dan nomor WhatsApp.");
+        return;
+      }
+    } else if (step === 4) {
+      if (!formData.product.name || !formData.product.priceAmount || !formData.product.description) {
+        setErrorMessage("Mohon lengkapi nama produk, harga, dan deskripsi produk.");
+        return;
+      }
+    }
+    setStep((prev) => Math.min(prev + 1, 5));
+  };
+
+  const handleBack = () => {
+    setErrorMessage("");
+    setStep((prev) => Math.max(prev - 1, 1));
+  };
+
+  const handleSubmit = async () => {
+    setIsSubmitting(true);
+    setErrorMessage("");
+    const res = await submitRegistrationAction(formData);
+    setIsSubmitting(false);
+
+    if (res.success && res.submissionId) {
+      localStorage.removeItem("umkm_registration_draft");
+      setSuccessData({
+        submissionId: res.submissionId,
+        umkmName: res.umkmName || formData.umkm.name,
+      });
+    } else {
+      setErrorMessage(res.error || "Gagal mengirimkan pengajuan.");
+    }
+  };
+
+  if (successData) {
+    return (
+      <div className="bg-white rounded-3xl border border-[#DDE3DF] p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-6 shadow-md">
+        <div className="w-20 h-20 rounded-3xl bg-[#E6F1EA] text-[#1C6244] flex items-center justify-center mx-auto shadow-sm">
+          <CheckCircle2 className="w-10 h-10" />
+        </div>
+
+        <div className="space-y-2">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#1C6244] bg-[#E6F1EA] px-3 py-1 rounded-full">
+            Pengajuan Berhasil Dikirim
+          </span>
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#123B2A]">
+            Terima Kasih, {formData.owner.fullName}!
+          </h2>
+          <p className="text-sm text-[#68746E] leading-relaxed max-w-md mx-auto">
+            Pengajuan etalase usaha <strong>"{successData.umkmName}"</strong> telah kami terima dengan nomor registrasi:
+          </p>
+          <div className="p-3 bg-[#F2EADB] rounded-xl font-mono font-bold text-sm text-[#123B2A] inline-block">
+            {successData.submissionId}
+          </div>
+        </div>
+
+        {/* Informasi Tahapan Selanjutnya */}
+        <div className="bg-[#FBF7EE] p-5 rounded-2xl border border-[#DDE3DF] text-left text-xs sm:text-sm text-[#1D2722] space-y-3">
+          <h4 className="font-bold text-[#123B2A] flex items-center gap-2">
+            <Clock className="w-4 h-4 text-[#BD643F]" />
+            <span>Tahapan Selanjutnya:</span>
+          </h4>
+          <ul className="list-disc pl-5 space-y-1.5 text-[#68746E]">
+            <li>Tim Admin Desa akan meninjau kelengkapan identitas dan foto usaha Anda (estimasi 1–3 hari kerja).</li>
+            <li>Anda dapat memantau status pengajuan atau memperbaiki data melalui Dashboard Pemilik.</li>
+            <li>Setelah disetujui, etalase usaha Anda akan langsung tayang aktif di website.</li>
+          </ul>
+        </div>
+
+        <div className="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
+          <Link
+            href="/dashboard/pemilik"
+            className="inline-flex items-center justify-center gap-2 bg-[#1C6244] hover:bg-[#174C36] text-white px-8 py-3.5 rounded-xl font-bold text-sm shadow-sm transition-colors"
+          >
+            <span>Buka Dashboard Pemilik</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+          <Link
+            href="/"
+            className="inline-flex items-center justify-center gap-2 bg-[#F2EADB] hover:bg-[#DDE3DF] text-[#123B2A] px-6 py-3.5 rounded-xl font-bold text-sm transition-colors"
+          >
+            <span>Kembali ke Beranda</span>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="bg-white rounded-3xl border border-[#DDE3DF] shadow-md overflow-hidden">
+      {/* Stepper Header */}
+      <div className="bg-[#F2EADB]/50 border-b border-[#DDE3DF] px-4 sm:px-8 py-6">
+        <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
+          {stepsConfig.map((s, idx) => {
+            const Icon = s.icon;
+            const isDone = step > s.num;
+            const isCurrent = step === s.num;
+
+            return (
+              <div key={s.num} className="flex items-center gap-2 shrink-0">
+                <div
+                  className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
+                    isCurrent
+                      ? "bg-[#1C6244] text-white shadow-xs"
+                      : isDone
+                      ? "bg-[#E6F1EA] text-[#1C6244]"
+                      : "bg-white text-[#68746E] border border-[#DDE3DF]"
+                  }`}
+                >
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="hidden sm:inline">{s.label}</span>
+                  <span className="sm:hidden">{s.num}</span>
+                </div>
+                {idx < stepsConfig.length - 1 && (
+                  <div className="w-4 sm:w-8 h-[2px] bg-[#DDE3DF]" />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Form Content Area */}
+      <div className="p-6 sm:p-10 space-y-6">
+        {errorMessage && (
+          <div className="p-4 bg-red-50 border border-red-200 rounded-2xl flex items-center gap-3 text-xs sm:text-sm text-red-700 font-medium">
+            <AlertCircle className="w-5 h-5 shrink-0" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
+
+        {/* STEP 1: DATA PEMILIK */}
+        {step === 1 && (
+          <div className="space-y-5">
+            <div>
+              <h3 className="text-xl font-bold text-[#123B2A]">Tahap 1: Data Pemilik Usaha</h3>
+              <p className="text-xs sm:text-sm text-[#68746E]">
+                Informasi ini digunakan oleh Admin Desa untuk memverifikasi penanggung jawab usaha.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                  Nama Lengkap Pemilik *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={formData.owner.fullName}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      owner: { ...formData.owner, fullName: e.target.value },
+                    })
+                  }
+                  placeholder="contoh: Ibu Rahayu Lestari"
+                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                  Nomor HP / WhatsApp *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={formData.owner.phone}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      owner: { ...formData.owner, phone: e.target.value },
+                      contact: { ...formData.contact, whatsapp: e.target.value },
+                    })
+                  }
+                  placeholder="contoh: 081234567890"
+                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                  Alamat Email *
+                </label>
+                <input
+                  type="email"
+                  required
+                  value={formData.owner.email}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      owner: { ...formData.owner, email: e.target.value },
+                    })
+                  }
+                  placeholder="contoh: rahayu@gmail.com"
+                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                  Kata Sandi Akun Baru
+                </label>
+                <input
+                  type="password"
+                  value={formData.owner.password || ""}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      owner: { ...formData.owner, password: e.target.value },
+                    })
+                  }
+                  placeholder="Buat sandi untuk login kelola UMKM"
+                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 2: PROFIL UMKM */}
+        {step === 2 && (
+          <div className="space-y-5">
+            <div>
+              <h3 className="text-xl font-bold text-[#123B2A]">Tahap 2: Profil & Identitas Usaha</h3>
+              <p className="text-xs sm:text-sm text-[#68746E]">
+                Jelaskan nama usaha, kategori, dan keunggulan produk yang Anda buat.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                    Nama UMKM / Usaha *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.umkm.name}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        umkm: { ...formData.umkm, name: e.target.value },
+                      })
+                    }
+                    placeholder="contoh: Keripik Balado Bu Siti"
+                    className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                    Kategori Usaha *
+                  </label>
+                  <select
+                    value={formData.umkm.categoryId}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        umkm: { ...formData.umkm, categoryId: e.target.value },
+                      })
+                    }
+                    className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                  >
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                  Ringkasan Usaha (1–2 Kalimat Singkat) *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={formData.umkm.summary}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      umkm: { ...formData.umkm, summary: e.target.value },
+                    })
+                  }
+                  placeholder="contoh: Olahan keripik singkong renyah dengan aneka rempah tradisional."
+                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                  Cerita / Deskripsi Lengkap Usaha *
+                </label>
+                <textarea
+                  rows={4}
+                  required
+                  value={formData.umkm.description}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      umkm: { ...formData.umkm, description: e.target.value },
+                    })
+                  }
+                  placeholder="Ceritakan proses pembuatan, keunggulan bahan baku lokal, atau sejarah usaha Anda..."
+                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 3: LOKASI & KONTAK */}
+        {step === 3 && (
+          <div className="space-y-5">
+            <div>
+              <h3 className="text-xl font-bold text-[#123B2A]">Tahap 3: Lokasi & Kontak Penjual</h3>
+              <p className="text-xs sm:text-sm text-[#68746E]">
+                Atur bagaimana pembeli dapat menghubungi dan menemukan lokasi etalase Anda.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                    Wilayah Dusun *
+                  </label>
+                  <select
+                    value={formData.location.hamlet}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        location: { ...formData.location, hamlet: e.target.value },
+                      })
+                    }
+                    className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                  >
+                    {hamlets.map((h) => (
+                      <option key={h} value={h}>
+                        {h}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                    Nomor WhatsApp Pemesanan *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.contact.whatsapp}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        contact: { ...formData.contact, whatsapp: e.target.value },
+                      })
+                    }
+                    placeholder="contoh: 081234567890"
+                    className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                  Alamat Lengkap Usaha *
+                </label>
+                <textarea
+                  rows={2}
+                  required
+                  value={formData.location.addressLine}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      location: { ...formData.location, addressLine: e.target.value },
+                    })
+                  }
+                  placeholder="contoh: RT 02 / RW 01, Dekat Lapangan Desa, Dusun Krajan"
+                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                />
+              </div>
+
+              {/* Opsi Privasi Sesuai Invariant 8 & OD-006 */}
+              <div className="p-4 bg-[#F2EADB] rounded-2xl space-y-2">
+                <label className="flex items-center gap-3 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.location.addressPublic}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        location: { ...formData.location, addressPublic: e.target.checked },
+                      })
+                    }
+                    className="w-4 h-4 text-[#1C6244] rounded"
+                  />
+                  <span className="text-xs sm:text-sm font-semibold text-[#123B2A]">
+                    Tampilkan alamat lengkap secara terbuka kepada pengunjung
+                  </span>
+                </label>
+                <p className="text-[11px] text-[#68746E] pl-7">
+                  Jika tidak dicentang, hanya wilayah dusun yang akan ditampilkan demi privasi usaha rumahan.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 4: PRODUK PERTAMA */}
+        {step === 4 && (
+          <div className="space-y-5">
+            <div>
+              <h3 className="text-xl font-bold text-[#123B2A]">Tahap 4: Tambahkan Produk Pertama</h3>
+              <p className="text-xs sm:text-sm text-[#68746E]">
+                Masukkan minimal satu produk unggulan yang siap Anda tampilkan kepada calon pembeli.
+              </p>
+            </div>
+
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                    Nama Produk Unggulan *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formData.product.name}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        product: { ...formData.product, name: e.target.value },
+                      })
+                    }
+                    placeholder="contoh: Keripik Singkong Balado 250g"
+                    className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                    Harga Satuan (Rupiah) *
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    value={formData.product.priceAmount}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        product: { ...formData.product, priceAmount: Number(e.target.value) },
+                      })
+                    }
+                    placeholder="contoh: 20000"
+                    className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                  Deskripsi & Komposisi Produk *
+                </label>
+                <textarea
+                  rows={3}
+                  required
+                  value={formData.product.description}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      product: { ...formData.product, description: e.target.value },
+                    })
+                  }
+                  placeholder="Jelaskan rasa, bahan baku, berat bersih, atau cara penyimpanan produk..."
+                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 5: TINJAU & KIRIM */}
+        {step === 5 && (
+          <div className="space-y-6">
+            <div>
+              <h3 className="text-xl font-bold text-[#123B2A]">Tahap 5: Tinjau & Kirim Pengajuan</h3>
+              <p className="text-xs sm:text-sm text-[#68746E]">
+                Periksa kembali data Anda sebelum dikirimkan ke Admin Desa untuk proses verifikasi.
+              </p>
+            </div>
+
+            {/* Preview Box */}
+            <div className="bg-[#FBF7EE] rounded-2xl p-5 sm:p-6 border border-[#DDE3DF] space-y-4 text-sm text-[#1D2722]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-[#DDE3DF]">
+                <div>
+                  <span className="text-xs text-[#68746E] block">Pemilik Usaha:</span>
+                  <strong>{formData.owner.fullName}</strong> ({formData.owner.phone})
+                </div>
+                <div>
+                  <span className="text-xs text-[#68746E] block">Nama Usaha:</span>
+                  <strong>{formData.umkm.name}</strong>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-[#DDE3DF]">
+                <div>
+                  <span className="text-xs text-[#68746E] block">Lokasi & Dusun:</span>
+                  <span>{formData.location.hamlet}</span> — <span className="text-[#68746E]">{formData.location.addressLine}</span>
+                </div>
+                <div>
+                  <span className="text-xs text-[#68746E] block">WhatsApp Pemesanan:</span>
+                  <strong>{formData.contact.whatsapp}</strong>
+                </div>
+              </div>
+
+              <div>
+                <span className="text-xs text-[#68746E] block">Produk Pertama:</span>
+                <strong>{formData.product.name}</strong> —{" "}
+                <span className="text-[#BD643F] font-bold">{formatRupiah(formData.product.priceAmount)}</span>
+              </div>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#E6F1EA] border border-[#1C6244]/20 flex items-start gap-3 text-xs text-[#123B2A]">
+              <ShieldCheck className="w-5 h-5 text-[#1C6244] shrink-0 mt-0.5" />
+              <span>
+                Dengan mengirimkan formulir ini, Anda menyatakan bahwa data usaha dan produk yang diajukan adalah benar dan bersedia diverifikasi oleh tim pengelola desa.
+              </span>
+            </div>
+          </div>
+        )}
+
+        {/* Footer Navigation Buttons */}
+        <div className="pt-6 border-t border-[#DDE3DF] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            {step > 1 && (
+              <button
+                type="button"
+                onClick={handleBack}
+                className="inline-flex items-center gap-2 py-3 px-5 rounded-xl border border-[#DDE3DF] bg-white text-[#1D2722] hover:bg-[#F2EADB] text-sm font-bold transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>Kembali</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={saveDraftLocally}
+              className="inline-flex items-center gap-1.5 py-3 px-4 rounded-xl text-xs font-semibold text-[#68746E] hover:text-[#1D2722] hover:bg-[#F2EADB] transition-colors"
+            >
+              <Save className="w-4 h-4" />
+              <span>Simpan Draf</span>
+            </button>
+          </div>
+
+          <div>
+            {step < 5 ? (
+              <button
+                type="button"
+                onClick={handleNext}
+                className="inline-flex items-center gap-2 py-3.5 px-6 rounded-xl bg-[#1C6244] hover:bg-[#174C36] text-white text-sm font-bold shadow-sm transition-colors"
+              >
+                <span>Lanjutkan</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleSubmit}
+                disabled={isSubmitting}
+                className="inline-flex items-center gap-2 py-3.5 px-8 rounded-xl bg-[#1C6244] hover:bg-[#174C36] text-white text-sm font-bold shadow-md transition-colors disabled:opacity-50"
+              >
+                {isSubmitting ? (
+                  <span>Mengirimkan Pengajuan...</span>
+                ) : (
+                  <>
+                    <CheckCircle2 className="w-5 h-5" />
+                    <span>Kirim Pengajuan ke Admin</span>
+                  </>
+                )}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

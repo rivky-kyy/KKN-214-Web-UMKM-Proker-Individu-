@@ -482,7 +482,7 @@ export function AdminDashboardClient({
                 return (
                   <div className="space-y-4 text-xs sm:text-sm text-[#0F242A]">
                     {/* Pemohon & Profil */}
-                    <div className="bg-[#F7FAFC] p-4 rounded-2xl space-y-2 border border-[#D8E5EB]">
+                    <div className="bg-[#FBF7EE] p-4 rounded-2xl space-y-2 border border-[#D8E5EB]">
                       <h4 className="font-bold text-[#00414F] flex items-center gap-1.5">
                         <User className="w-4 h-4 text-[#008BA9]" />
                         <span>Data Pemohon & Usaha</span>
@@ -502,13 +502,13 @@ export function AdminDashboardClient({
                     </div>
 
                     {/* Lokasi & Kontak */}
-                    <div className="bg-[#F7FAFC] p-4 rounded-2xl space-y-2 border border-[#D8E5EB]">
+                    <div className="bg-[#FBF7EE] p-4 rounded-2xl space-y-2 border border-[#D8E5EB]">
                       <h4 className="font-bold text-[#00414F] flex items-center gap-1.5">
                         <MapPin className="w-4 h-4 text-[#D08E0D]" />
                         <span>Lokasi & Kontak Pemesanan</span>
                       </h4>
                       <p>
-                        <strong>Dusun:</strong> {p.location?.hamlet}
+                        <strong>Dusun:</strong> <span className="text-[#008BA9] font-bold">{p.location?.hamlet}</span>
                       </p>
                       <p>
                         <strong>Alamat:</strong> {p.location?.addressLine}
@@ -520,7 +520,7 @@ export function AdminDashboardClient({
 
                     {/* Produk Pertama */}
                     {p.product && (
-                      <div className="bg-[#F7FAFC] p-4 rounded-2xl space-y-2 border border-[#D8E5EB]">
+                      <div className="bg-[#FBF7EE] p-4 rounded-2xl space-y-2 border border-[#D8E5EB]">
                         <h4 className="font-bold text-[#00414F] flex items-center gap-1.5">
                           <Package className="w-4 h-4 text-[#008BA9]" />
                           <span>Produk Pertama yang Diajukan</span>

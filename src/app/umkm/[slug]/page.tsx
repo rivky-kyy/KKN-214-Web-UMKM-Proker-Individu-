@@ -246,7 +246,7 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
                       </p>
                       {data.location.hamlet && (
                         <span className="inline-block text-xs font-semibold bg-teal-light text-teal-dark px-2.5 py-1 rounded-md mt-1">
-                          {getHamletLabel(data.location.hamlet)}
+                          Dukuh {getHamletLabel(data.location.hamlet)}, {data.location.village || "Desa Temon Wetan"}
                         </span>
                       )}
                     </div>

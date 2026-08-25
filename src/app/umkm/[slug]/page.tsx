@@ -15,7 +15,6 @@ import {
   Phone,
   Store,
   ChevronRight,
-  ExternalLink,
   ShieldCheck,
   Calendar,
 } from "lucide-react";
@@ -32,10 +31,10 @@ export async function generateMetadata({ params }: UmkmDetailPageProps) {
   if (!data) return { title: "UMKM Tidak Ditemukan" };
 
   return {
-    title: `${data.name} — Etalase UMKM Desa`,
+    title: `${data.name} — Etalase UMKM Desa Temon Wetan`,
     description: data.summary,
     openGraph: {
-      title: `${data.name} — Etalase UMKM Desa`,
+      title: `${data.name} — Etalase UMKM Desa Temon Wetan`,
       description: data.summary,
       images: data.coverImage ? [data.coverImage] : [],
     },
@@ -65,18 +64,18 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
 
       <main className="flex-1 pb-16">
         {/* Breadcrumb */}
-        <div className="bg-white border-b border-[#DDE3DF]">
+        <div className="bg-white border-b border-line">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
-            <nav className="flex items-center gap-2 text-xs sm:text-sm text-[#68746E]" aria-label="Breadcrumb">
-              <Link href="/" className="hover:text-[#1C6244]">
+            <nav className="flex items-center gap-2 text-xs sm:text-sm text-muted" aria-label="Breadcrumb">
+              <Link href="/" className="hover:text-teal-official">
                 Beranda
               </Link>
               <ChevronRight className="w-3.5 h-3.5" />
-              <Link href="/jelajahi" className="hover:text-[#1C6244]">
+              <Link href="/jelajahi" className="hover:text-teal-official">
                 Jelajahi
               </Link>
               <ChevronRight className="w-3.5 h-3.5" />
-              <span className="text-[#1D2722] font-semibold truncate max-w-[200px]">
+              <span className="text-ink font-semibold truncate max-w-[200px]">
                 {data.name}
               </span>
             </nav>
@@ -84,18 +83,18 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
         </div>
 
         {/* Hero Cover Banner */}
-        <div className="relative h-48 sm:h-72 lg:h-80 w-full bg-[#123B2A] overflow-hidden">
+        <div className="relative h-48 sm:h-72 lg:h-80 w-full bg-teal-deep overflow-hidden">
           {data.coverImage ? (
             <Image
               src={data.coverImage}
               alt={`Sampul ${data.name}`}
               fill
               priority
-              className="object-cover opacity-85"
+              className="object-cover opacity-90"
             />
           ) : (
-            <div className="w-full h-full bg-[#174C36] flex items-center justify-center">
-              <Store className="w-16 h-16 text-[#E6F1EA]/30" />
+            <div className="w-full h-full bg-teal-deep flex items-center justify-center">
+              <Store className="w-16 h-16 text-teal-light/30" />
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
@@ -103,10 +102,10 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
 
         {/* Header Profil & Quick Actions */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative -mt-16 sm:-mt-20 z-10">
-          <div className="bg-white rounded-3xl border border-[#DDE3DF] p-6 sm:p-8 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="bg-white rounded-3xl border border-line p-6 sm:p-8 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div className="flex items-start sm:items-center gap-4 sm:gap-6">
               {/* Logo / Avatar */}
-              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-[#E6F1EA] border-2 border-white shadow-sm overflow-hidden shrink-0">
+              <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-teal-light border-2 border-white shadow-sm overflow-hidden shrink-0">
                 {data.logoImage ? (
                   <Image
                     src={data.logoImage}
@@ -115,7 +114,7 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
                     className="object-cover"
                   />
                 ) : (
-                  <div className="w-full h-full flex items-center justify-center text-[#1C6244]">
+                  <div className="w-full h-full flex items-center justify-center text-teal-official">
                     <Store className="w-10 h-10" />
                   </div>
                 )}
@@ -124,20 +123,20 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
               {/* Info Header */}
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#E6F1EA] text-[#123B2A] text-xs font-bold">
+                  <span className="px-2.5 py-0.5 rounded-full bg-teal-light text-teal-dark text-xs font-bold">
                     {data.categoryName || "UMKM Desa"}
                   </span>
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#1C6244] bg-[#E6F1EA] px-2 py-0.5 rounded-full">
-                    <BadgeCheck className="w-3.5 h-3.5" />
-                    <span>Terverifikasi Resmi</span>
+                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-dark bg-emerald-light border border-emerald-official/20 px-2 py-0.5 rounded-full">
+                    <BadgeCheck className="w-3.5 h-3.5 text-emerald-official" />
+                    <span>Terverifikasi Resmi Desa</span>
                   </span>
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl font-extrabold text-[#123B2A] leading-tight">
+                <h1 className="text-2xl sm:text-3xl font-extrabold text-ink leading-tight">
                   {data.name}
                 </h1>
 
-                <p className="text-sm text-[#68746E] max-w-xl">
+                <p className="text-sm text-muted max-w-xl">
                   {data.summary}
                 </p>
               </div>
@@ -150,7 +149,7 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
                   href={waLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 bg-[#1C6244] hover:bg-[#174C36] text-white px-6 py-3 rounded-xl text-sm font-bold shadow-xs transition-colors w-full sm:w-auto"
+                  className="inline-flex items-center justify-center gap-2 bg-emerald-official hover:bg-emerald-dark text-white px-6 py-3 rounded-xl text-sm font-bold shadow-xs transition-colors w-full sm:w-auto"
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>Hubungi via WhatsApp</span>
@@ -160,9 +159,9 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
               {phoneLink && (
                 <a
                   href={phoneLink}
-                  className="inline-flex items-center justify-center gap-2 bg-[#F2EADB] hover:bg-[#DDE3DF] text-[#123B2A] px-4 py-3 rounded-xl text-sm font-bold transition-colors w-full sm:w-auto"
+                  className="inline-flex items-center justify-center gap-2 bg-surface-muted hover:bg-teal-light text-ink px-4 py-3 rounded-xl text-sm font-bold transition-colors w-full sm:w-auto"
                 >
-                  <Phone className="w-4 h-4" />
+                  <Phone className="w-4 h-4 text-teal-official" />
                   <span>Telepon</span>
                 </a>
               )}
@@ -179,10 +178,10 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
               <section className="space-y-6">
                 <div className="flex items-center justify-between">
                   <div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-[#123B2A]">
+                    <h2 className="text-xl sm:text-2xl font-bold text-ink">
                       Etalase Produk ({data.products.length})
                     </h2>
-                    <p className="text-xs sm:text-sm text-[#68746E]">
+                    <p className="text-xs sm:text-sm text-muted">
                       Seluruh produk yang diproduksi dan dijual oleh {data.name}.
                     </p>
                   </div>
@@ -206,18 +205,18 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
                     ))}
                   </div>
                 ) : (
-                  <div className="p-8 bg-white rounded-2xl border border-[#DDE3DF] text-center text-sm text-[#68746E]">
+                  <div className="p-8 bg-white rounded-2xl border border-line text-center text-sm text-muted">
                     Belum ada produk aktif yang ditampilkan.
                   </div>
                 )}
               </section>
 
               {/* Bagian 2: Tentang / Cerita Usaha */}
-              <section className="bg-white rounded-3xl border border-[#DDE3DF] p-6 sm:p-8 space-y-4">
-                <h2 className="text-xl font-bold text-[#123B2A]">
+              <section className="bg-white rounded-3xl border border-line p-6 sm:p-8 space-y-4">
+                <h2 className="text-xl font-bold text-ink">
                   Tentang Usaha Ini
                 </h2>
-                <div className="text-sm sm:text-base text-[#1D2722] leading-relaxed whitespace-pre-line">
+                <div className="text-sm sm:text-base text-ink leading-relaxed whitespace-pre-line">
                   {data.description}
                 </div>
               </section>
@@ -226,26 +225,26 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
             {/* Kolom Kanan: Sidebar Informasi (Alamat, Jam Buka, Info Verifikasi) */}
             <aside className="lg:col-span-4 space-y-6">
               {/* Kartu Informasi Lokasi & Kontak */}
-              <div className="bg-white rounded-3xl border border-[#DDE3DF] p-6 space-y-6 shadow-xs">
-                <h3 className="text-lg font-bold text-[#123B2A] border-b border-[#DDE3DF] pb-3">
+              <div className="bg-white rounded-3xl border border-line p-6 space-y-6 shadow-xs">
+                <h3 className="text-lg font-bold text-ink border-b border-line pb-3">
                   Informasi Usaha
                 </h3>
 
                 {/* Alamat */}
                 {data.location && (
                   <div className="flex items-start gap-3">
-                    <MapPin className="w-5 h-5 text-[#BD643F] shrink-0 mt-0.5" />
+                    <MapPin className="w-5 h-5 text-gold-official shrink-0 mt-0.5" />
                     <div className="space-y-1 text-sm">
-                      <span className="block font-bold text-[#1D2722]">
+                      <span className="block font-bold text-ink">
                         Alamat Usaha
                       </span>
-                      <p className="text-[#68746E] leading-relaxed">
+                      <p className="text-muted leading-relaxed">
                         {data.addressPublic
                           ? data.location.addressLine
                           : `Wilayah ${data.location.hamlet || data.location.village}`}
                       </p>
                       {data.location.hamlet && (
-                        <span className="inline-block text-xs font-semibold bg-[#F2EADB] text-[#123B2A] px-2 py-0.5 rounded-md mt-1">
+                        <span className="inline-block text-xs font-semibold bg-teal-light text-teal-dark px-2 py-0.5 rounded-md mt-1">
                           {data.location.hamlet}, {data.location.village}
                         </span>
                       )}
@@ -255,13 +254,13 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
 
                 {/* Kontak Terdaftar */}
                 <div className="flex items-start gap-3">
-                  <Phone className="w-5 h-5 text-[#1C6244] shrink-0 mt-0.5" />
+                  <Phone className="w-5 h-5 text-teal-official shrink-0 mt-0.5" />
                   <div className="space-y-1 text-sm">
-                    <span className="block font-bold text-[#1D2722]">
+                    <span className="block font-bold text-ink">
                       Nomor Telepon / WhatsApp
                     </span>
                     {data.contacts.map((cnt) => (
-                      <p key={cnt.id} className="text-[#68746E]">
+                      <p key={cnt.id} className="text-muted">
                         {formatPhoneNumber(cnt.value)} ({cnt.type.toUpperCase()})
                       </p>
                     ))}
@@ -270,16 +269,16 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
 
                 {/* Jam Operasional */}
                 <div className="flex items-start gap-3">
-                  <Clock className="w-5 h-5 text-[#1C6244] shrink-0 mt-0.5" />
+                  <Clock className="w-5 h-5 text-teal-official shrink-0 mt-0.5" />
                   <div className="space-y-2 text-sm w-full">
-                    <span className="block font-bold text-[#1D2722]">
+                    <span className="block font-bold text-ink">
                       Jam Operasional
                     </span>
                     <div className="space-y-1 text-xs">
                       {data.businessHours.map((bh) => (
                         <div
                           key={bh.id}
-                          className="flex items-center justify-between text-[#68746E]"
+                          className="flex items-center justify-between text-muted"
                         >
                           <span className="font-medium">{dayNames[bh.dayOfWeek]}</span>
                           <span>
@@ -294,8 +293,8 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
                 </div>
 
                 {/* Tanggal Pembaruan */}
-                <div className="pt-4 border-t border-[#DDE3DF] flex items-center gap-2 text-xs text-[#68746E]">
-                  <Calendar className="w-4 h-4 text-[#1C6244]" />
+                <div className="pt-4 border-t border-line flex items-center gap-2 text-xs text-muted">
+                  <Calendar className="w-4 h-4 text-teal-official" />
                   <span>
                     Terakhir diperbarui: {formatDateIndo(data.updatedAt)}
                   </span>
@@ -303,13 +302,13 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
               </div>
 
               {/* Jaminan Verifikasi Desa */}
-              <div className="bg-[#E6F1EA] rounded-2xl p-5 border border-[#1C6244]/20 space-y-2 text-xs text-[#123B2A]">
-                <div className="flex items-center gap-2 font-bold text-sm text-[#1C6244]">
-                  <ShieldCheck className="w-5 h-5 shrink-0" />
+              <div className="bg-teal-light/60 rounded-2xl p-5 border border-teal-official/20 space-y-2 text-xs text-teal-deep">
+                <div className="flex items-center gap-2 font-bold text-sm text-teal-dark">
+                  <ShieldCheck className="w-5 h-5 text-emerald-official shrink-0" />
                   <span>Profil Terverifikasi Desa</span>
                 </div>
-                <p className="leading-relaxed">
-                  Usaha ini telah diperiksa identitas dan kelayakan produknya oleh tim pengelola katalog desa. Transaksi dilakukan langsung secara aman antara pembeli dan penjual.
+                <p className="leading-relaxed text-muted">
+                  Usaha ini telah diperiksa identitas dan kelayakan produknya oleh tim pengelola katalog Kalurahan Temon Wetan. Transaksi dilakukan langsung secara aman antara pembeli dan penjual.
                 </p>
               </div>
             </aside>
@@ -318,12 +317,12 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
 
         {/* Floating Mobile WhatsApp CTA */}
         {waLink && (
-          <div className="md:hidden fixed bottom-16 left-0 right-0 p-3 bg-white/95 backdrop-blur-md border-t border-[#DDE3DF] z-40">
+          <div className="md:hidden fixed bottom-16 left-0 right-0 p-3 bg-white/95 backdrop-blur-md border-t border-line z-40">
             <a
               href={waLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2 w-full py-3.5 bg-[#1C6244] text-white font-bold rounded-2xl shadow-md text-sm"
+              className="flex items-center justify-center gap-2 w-full py-3.5 bg-emerald-official hover:bg-emerald-dark text-white font-bold rounded-2xl shadow-md text-sm"
             >
               <MessageCircle className="w-5 h-5" />
               <span>Tanya Penjual via WhatsApp</span>

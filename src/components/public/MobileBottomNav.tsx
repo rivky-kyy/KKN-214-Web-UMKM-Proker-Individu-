@@ -7,7 +7,7 @@ import { Home, Compass, PlusCircle, User } from "lucide-react";
 export function MobileBottomNav() {
   const pathname = usePathname();
 
-  // Sembunyikan jika sedang di halaman formulir pendaftaran penuh atau dashboard untuk mencegah tabrakan UI
+  // Sembunyikan jika sedang di dashboard untuk mencegah tabrakan UI
   if (pathname.startsWith("/dashboard")) {
     return null;
   }
@@ -21,7 +21,7 @@ export function MobileBottomNav() {
 
   return (
     <nav
-      className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#FBF7EE]/95 backdrop-blur-lg border-t border-[#DDE3DF] safe-area-pb"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-lg border-t border-line safe-area-pb"
       aria-label="Navigasi Bawah Mobile"
     >
       <div className="grid grid-cols-4 h-16 max-w-lg mx-auto">
@@ -35,7 +35,7 @@ export function MobileBottomNav() {
               key={item.href}
               href={item.href}
               className={`flex flex-col items-center justify-center gap-1 touch-target transition-colors ${
-                isActive ? "text-[#1C6244] font-bold" : "text-[#68746E] hover:text-[#1D2722]"
+                isActive ? "text-teal-official font-bold" : "text-muted hover:text-ink"
               }`}
             >
               <Icon className={`w-5 h-5 ${isActive ? "stroke-[2.5]" : "stroke-[1.8]"}`} />

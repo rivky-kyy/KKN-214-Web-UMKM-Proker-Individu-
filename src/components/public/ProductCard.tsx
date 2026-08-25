@@ -30,19 +30,19 @@ export function ProductCard({
     "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80";
 
   const availabilityLabels = {
-    available: { label: "Tersedia", bg: "bg-[#E6F1EA] text-[#1C6244]" },
-    unavailable: { label: "Habis", bg: "bg-gray-100 text-gray-600" },
-    preorder: { label: "Pre-Order", bg: "bg-amber-100 text-amber-800" },
+    available: { label: "Tersedia", bg: "bg-emerald-light text-emerald-dark border border-emerald-official/20" },
+    unavailable: { label: "Habis", bg: "bg-gray-100 text-gray-600 border border-gray-200" },
+    preorder: { label: "Pre-Order", bg: "bg-gold-light text-gold-dark border border-gold-official/20" },
   };
 
   const statusBadge = availabilityLabels[availability] || availabilityLabels.available;
 
   return (
-    <article className="group bg-white rounded-2xl border border-[#DDE3DF] hover:border-[#1C6244] shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden">
+    <article className="group bg-white rounded-2xl border border-line hover:border-teal-official shadow-sm hover:shadow-md transition-all flex flex-col overflow-hidden">
       {/* Container Foto 1:1 */}
       <Link
         href={`/produk/${slug}`}
-        className="relative block aspect-square overflow-hidden bg-[#F2EADB]"
+        className="relative block aspect-square overflow-hidden bg-surface-muted"
         tabIndex={-1}
         aria-hidden="true"
       >
@@ -65,11 +65,11 @@ export function ProductCard({
         <div className="space-y-1.5">
           {/* Identitas Penjual */}
           {umkmName && (
-            <div className="flex items-center gap-1 text-xs text-[#68746E] truncate">
-              <Store className="w-3.5 h-3.5 text-[#1C6244] shrink-0" />
+            <div className="flex items-center gap-1 text-xs text-muted truncate">
+              <Store className="w-3.5 h-3.5 text-teal-official shrink-0" />
               <Link
                 href={umkmSlug ? `/umkm/${umkmSlug}` : "#"}
-                className="hover:underline truncate hover:text-[#1C6244]"
+                className="hover:underline truncate hover:text-teal-official"
               >
                 {umkmName}
               </Link>
@@ -77,7 +77,7 @@ export function ProductCard({
           )}
 
           {/* Nama Produk */}
-          <h3 className="text-base font-bold text-[#1D2722] group-hover:text-[#1C6244] transition-colors line-clamp-2 leading-snug">
+          <h3 className="text-base font-bold text-ink group-hover:text-teal-official transition-colors line-clamp-2 leading-snug">
             <Link href={`/produk/${slug}`} className="focus-visible:outline-none">
               {name}
             </Link>
@@ -85,19 +85,19 @@ export function ProductCard({
         </div>
 
         {/* Harga & Tindakan */}
-        <div className="pt-2 border-t border-[#DDE3DF]/60 flex items-center justify-between gap-2">
+        <div className="pt-2 border-t border-line/60 flex items-center justify-between gap-2">
           <div>
-            <span className="block text-[11px] text-[#68746E]">
+            <span className="block text-[11px] text-muted font-medium">
               {priceType === "from" ? "Mulai dari" : priceType === "contact" ? "Harga" : "Harga Satuan"}
             </span>
-            <span className="text-base font-bold text-[#BD643F]">
+            <span className="text-base font-bold text-gold-official">
               {priceType === "contact" ? "Tanya Penjual" : formatRupiah(priceAmount)}
             </span>
           </div>
 
           <Link
             href={`/produk/${slug}`}
-            className="p-2 rounded-xl bg-[#E6F1EA] hover:bg-[#1C6244] text-[#1C6244] hover:text-white transition-colors"
+            className="p-2 rounded-xl bg-teal-light hover:bg-teal-official text-teal-official hover:text-white transition-colors"
             title="Lihat detail dan hubungi penjual"
             aria-label={`Tanya produk ${name}`}
           >

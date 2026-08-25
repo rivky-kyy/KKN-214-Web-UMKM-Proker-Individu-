@@ -48,8 +48,8 @@ function CategoryChipsContent({
         href={baseUrl}
         className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all shrink-0 ${
           currentCategory === ""
-            ? "bg-[#1C6244] text-white shadow-sm"
-            : "bg-white text-[#1D2722] border border-[#DDE3DF] hover:border-[#1C6244] hover:bg-[#E6F1EA]"
+            ? "bg-teal-official text-white shadow-sm"
+            : "bg-white text-ink border border-line hover:border-teal-official hover:bg-teal-light"
         }`}
       >
         <Grid className="w-4 h-4" />
@@ -67,8 +67,8 @@ function CategoryChipsContent({
             href={`${baseUrl}?category=${encodeURIComponent(cat.slug)}`}
             className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-all shrink-0 ${
               isActive
-                ? "bg-[#1C6244] text-white shadow-sm"
-                : "bg-white text-[#1D2722] border border-[#DDE3DF] hover:border-[#1C6244] hover:bg-[#E6F1EA]"
+                ? "bg-teal-official text-white shadow-sm"
+                : "bg-white text-ink border border-line hover:border-teal-official hover:bg-teal-light"
             }`}
           >
             <IconComponent className="w-4 h-4" />
@@ -85,9 +85,9 @@ export function CategoryChips(props: CategoryChipsProps) {
     <Suspense
       fallback={
         <div className="flex items-center gap-2.5 overflow-x-auto pb-2">
-          <div className="h-10 w-28 bg-[#F2EADB] rounded-full animate-pulse" />
-          <div className="h-10 w-32 bg-[#F2EADB] rounded-full animate-pulse" />
-          <div className="h-10 w-36 bg-[#F2EADB] rounded-full animate-pulse" />
+          <div className="h-10 w-28 bg-surface-muted rounded-full animate-pulse" />
+          <div className="h-10 w-32 bg-surface-muted rounded-full animate-pulse" />
+          <div className="h-10 w-36 bg-surface-muted rounded-full animate-pulse" />
         </div>
       }
     >

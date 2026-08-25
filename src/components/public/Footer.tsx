@@ -1,28 +1,28 @@
 import Link from "next/link";
-import { Store, ShieldCheck, Heart } from "lucide-react";
+import { Store, ShieldCheck } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="bg-[#123B2A] text-[#FBF7EE] mt-auto border-t border-[#174C36] pb-20 md:pb-8">
+    <footer className="bg-teal-deep text-white mt-auto border-t border-teal-dark pb-20 md:pb-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           {/* Kolom 1: Profil Desa & Platform */}
           <div className="md:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[#1C6244] flex items-center justify-center text-white">
-                <Store className="w-5 h-5 text-[#FBF7EE]" />
+              <div className="w-9 h-9 rounded-lg bg-teal-official flex items-center justify-center text-white">
+                <Store className="w-5 h-5 text-white" />
               </div>
               <span className="text-xl font-bold text-white tracking-tight">
-                Etalase UMKM Desa
+                Etalase UMKM Desa Temon Wetan
               </span>
             </div>
-            <p className="text-[#DDE3DF] text-sm leading-relaxed max-w-md">
-              Direktori resmi marketplace produk dan usaha lokal desa. Membantu
+            <p className="text-slate-200 text-sm leading-relaxed max-w-md">
+              Direktori resmi marketplace produk dan usaha lokal Kalurahan Temon Wetan. Membantu
               mempromosikan karya warga dan menghubungkan calon pembeli langsung ke pelaku usaha tanpa perantara.
             </p>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#174C36] text-xs text-[#E6F1EA]">
-              <ShieldCheck className="w-4 h-4 text-[#E6F1EA]" />
-              <span>Seluruh profil usaha diverifikasi oleh Admin Desa</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-teal-dark/70 text-xs text-teal-light border border-teal-official/30">
+              <ShieldCheck className="w-4 h-4 text-emerald-official" />
+              <span>Seluruh profil usaha diverifikasi oleh Pemerintah Kalurahan Temon Wetan</span>
             </div>
           </div>
 
@@ -31,24 +31,24 @@ export function Footer() {
             <h3 className="text-sm font-bold text-white uppercase tracking-wider">
               Jelajahi
             </h3>
-            <ul className="space-y-2 text-sm text-[#DDE3DF]">
+            <ul className="space-y-2 text-sm text-slate-200">
               <li>
-                <Link href="/" className="hover:text-white transition-colors">
+                <Link href="/" className="hover:text-gold-official transition-colors">
                   Beranda
                 </Link>
               </li>
               <li>
-                <Link href="/jelajahi" className="hover:text-white transition-colors">
+                <Link href="/jelajahi" className="hover:text-gold-official transition-colors">
                   Daftar Semua UMKM
                 </Link>
               </li>
               <li>
-                <Link href="/daftar" className="hover:text-white transition-colors">
+                <Link href="/daftar" className="hover:text-gold-official transition-colors">
                   Daftarkan Usaha Baru
                 </Link>
               </li>
               <li>
-                <Link href="/masuk" className="hover:text-white transition-colors">
+                <Link href="/masuk" className="hover:text-gold-official transition-colors">
                   Portal Masuk Pemilik & Admin
                 </Link>
               </li>
@@ -60,23 +60,23 @@ export function Footer() {
             <h3 className="text-sm font-bold text-white uppercase tracking-wider">
               Kontak Pengelola
             </h3>
-            <p className="text-xs text-[#DDE3DF] leading-relaxed">
-              Pemerintah Kalurahan / Desa Temon Wetan<br />
+            <p className="text-xs text-slate-200 leading-relaxed">
+              Pemerintah Kalurahan Temon Wetan<br />
               Kapanewon Temon, Kabupaten Kulon Progo, D.I. Yogyakarta<br />
               Wilayah: Kaligondang, Gandri, Jogahan, Jatikontal, Kaliawen, Temon, Kaliwangan<br />
-              Email: info@temonwetan.desa.id<br />
+              Website: temonwetan-kulonprogo.desa.id<br />
               WhatsApp Resmi: +62 812-3456-7890
             </p>
           </div>
         </div>
 
-        {/* Garis batas & Disclaimer Invariant 12 */}
-        <div className="mt-10 pt-6 border-t border-[#174C36] flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#DDE3DF]">
+        {/* Garis batas & Disclaimer */}
+        <div className="mt-10 pt-6 border-t border-teal-dark/60 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-300">
           <p>
-            &copy; {new Date().getFullYear()} Pemerintah Desa Temon Wetan & Tim KKN. Seluruh Hak Cipta Dilindungi.
+            &copy; {new Date().getFullYear()} Pemerintah Kalurahan Temon Wetan. Seluruh Hak Cipta Dilindungi.
           </p>
-          <p className="text-center md:text-right text-[#E6F1EA]/80 italic">
-            * Data dan foto usaha pada katalog ini diverifikasi bersama pengelola Desa Temon Wetan.
+          <p className="text-center md:text-right text-teal-light/80 italic">
+            * Data dan foto usaha pada katalog ini diverifikasi bersama pengelola Kalurahan Temon Wetan.
           </p>
         </div>
       </div>

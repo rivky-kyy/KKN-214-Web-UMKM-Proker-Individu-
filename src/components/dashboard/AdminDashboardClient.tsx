@@ -126,17 +126,17 @@ export function AdminDashboardClient({
   return (
     <div className="min-h-screen bg-[#FBF7EE] pb-24">
       {/* Top Header Dashboard Admin */}
-      <header className="bg-white border-b border-[#DDE3DF] sticky top-0 z-30">
+      <header className="bg-white border-b border-[#D8E5EB] sticky top-0 z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#123B2A] flex items-center justify-center text-white">
-              <ShieldCheck className="w-5 h-5 text-[#E6F1EA]" />
+            <div className="w-10 h-10 rounded-xl bg-[#00414F] flex items-center justify-center text-white">
+              <ShieldCheck className="w-5 h-5 text-[#E6F7FA]" />
             </div>
             <div>
-              <span className="block text-base sm:text-lg font-bold text-[#123B2A] leading-tight">
+              <span className="block text-base sm:text-lg font-bold text-[#00414F] leading-tight">
                 Panel Moderasi Admin Desa
               </span>
-              <span className="block text-xs text-[#68746E]">
+              <span className="block text-xs text-[#53707B]">
                 Petugas: {admin.fullName} ({admin.role.toUpperCase()})
               </span>
             </div>
@@ -146,7 +146,7 @@ export function AdminDashboardClient({
             <Link
               href="/"
               target="_blank"
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-[#1C6244] bg-[#E6F1EA] hover:bg-[#DDE3DF] px-3.5 py-2 rounded-xl transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-[#008BA9] bg-[#E6F7FA] hover:bg-[#D8E5EB] px-3.5 py-2 rounded-xl transition-colors"
             >
               <span>Lihat Website</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -169,52 +169,52 @@ export function AdminDashboardClient({
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Metric Cards Summary */}
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
-          <div className="bg-white p-5 rounded-3xl border border-[#DDE3DF] shadow-xs space-y-1">
-            <span className="text-xs font-bold uppercase text-[#68746E]">Menunggu Review</span>
+          <div className="bg-white p-5 rounded-3xl border border-[#D8E5EB] shadow-xs space-y-1">
+            <span className="text-xs font-bold uppercase text-[#53707B]">Menunggu Review</span>
             <div className="flex items-center justify-between">
               <span className="text-2xl font-extrabold text-amber-700">{pendingCount}</span>
               <Clock className="w-5 h-5 text-amber-600" />
             </div>
-            <p className="text-[11px] text-[#68746E]">Pengajuan baru</p>
+            <p className="text-[11px] text-[#53707B]">Pengajuan baru</p>
           </div>
 
-          <div className="bg-white p-5 rounded-3xl border border-[#DDE3DF] shadow-xs space-y-1">
-            <span className="text-xs font-bold uppercase text-[#68746E]">Perlu Perbaikan</span>
+          <div className="bg-white p-5 rounded-3xl border border-[#D8E5EB] shadow-xs space-y-1">
+            <span className="text-xs font-bold uppercase text-[#53707B]">Perlu Perbaikan</span>
             <div className="flex items-center justify-between">
               <span className="text-2xl font-extrabold text-blue-700">{revisionCount}</span>
               <AlertCircle className="w-5 h-5 text-blue-600" />
             </div>
-            <p className="text-[11px] text-[#68746E]">Menunggu respon pemilik</p>
+            <p className="text-[11px] text-[#53707B]">Menunggu respon pemilik</p>
           </div>
 
-          <div className="bg-white p-5 rounded-3xl border border-[#DDE3DF] shadow-xs space-y-1">
-            <span className="text-xs font-bold uppercase text-[#68746E]">UMKM Aktif Terbit</span>
+          <div className="bg-white p-5 rounded-3xl border border-[#D8E5EB] shadow-xs space-y-1">
+            <span className="text-xs font-bold uppercase text-[#53707B]">UMKM Aktif Terbit</span>
             <div className="flex items-center justify-between">
-              <span className="text-2xl font-extrabold text-[#1C6244]">{activeUmkmCount}</span>
-              <CheckCircle2 className="w-5 h-5 text-[#1C6244]" />
+              <span className="text-2xl font-extrabold text-[#008BA9]">{activeUmkmCount}</span>
+              <CheckCircle2 className="w-5 h-5 text-[#008BA9]" />
             </div>
-            <p className="text-[11px] text-[#68746E]">Tayang di katalog publik</p>
+            <p className="text-[11px] text-[#53707B]">Tayang di katalog publik</p>
           </div>
 
-          <div className="bg-white p-5 rounded-3xl border border-[#DDE3DF] shadow-xs space-y-1">
-            <span className="text-xs font-bold uppercase text-[#68746E]">Total Pengajuan</span>
+          <div className="bg-white p-5 rounded-3xl border border-[#D8E5EB] shadow-xs space-y-1">
+            <span className="text-xs font-bold uppercase text-[#53707B]">Total Pengajuan</span>
             <div className="flex items-center justify-between">
-              <span className="text-2xl font-extrabold text-[#123B2A]">{submissions.length}</span>
-              <FileText className="w-5 h-5 text-[#123B2A]" />
+              <span className="text-2xl font-extrabold text-[#00414F]">{submissions.length}</span>
+              <FileText className="w-5 h-5 text-[#00414F]" />
             </div>
-            <p className="text-[11px] text-[#68746E]">Sejak sistem dibuka</p>
+            <p className="text-[11px] text-[#53707B]">Sejak sistem dibuka</p>
           </div>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center gap-2 border-b border-[#DDE3DF] pb-2">
+        <div className="flex items-center gap-2 border-b border-[#D8E5EB] pb-2">
           <button
             type="button"
             onClick={() => setActiveTab("submissions")}
             className={`px-5 py-2.5 rounded-2xl text-sm font-bold transition-all ${
               activeTab === "submissions"
-                ? "bg-[#123B2A] text-white shadow-xs"
-                : "bg-white text-[#68746E] hover:bg-[#F2EADB]"
+                ? "bg-[#00414F] text-white shadow-xs"
+                : "bg-white text-[#53707B] hover:bg-[#EDF4F7]"
             }`}
           >
             Antrean Verifikasi ({submissions.length})
@@ -225,8 +225,8 @@ export function AdminDashboardClient({
             onClick={() => setActiveTab("umkm")}
             className={`px-5 py-2.5 rounded-2xl text-sm font-bold transition-all ${
               activeTab === "umkm"
-                ? "bg-[#123B2A] text-white shadow-xs"
-                : "bg-white text-[#68746E] hover:bg-[#F2EADB]"
+                ? "bg-[#00414F] text-white shadow-xs"
+                : "bg-white text-[#53707B] hover:bg-[#EDF4F7]"
             }`}
           >
             Semua UMKM ({umkmList.length})
@@ -237,8 +237,8 @@ export function AdminDashboardClient({
             onClick={() => setActiveTab("audit")}
             className={`px-5 py-2.5 rounded-2xl text-sm font-bold transition-all ${
               activeTab === "audit"
-                ? "bg-[#123B2A] text-white shadow-xs"
-                : "bg-white text-[#68746E] hover:bg-[#F2EADB]"
+                ? "bg-[#00414F] text-white shadow-xs"
+                : "bg-white text-[#53707B] hover:bg-[#EDF4F7]"
             }`}
           >
             Audit Trail Logs ({auditLogs.length})
@@ -247,15 +247,15 @@ export function AdminDashboardClient({
 
         {/* TAB 1: ANTREAN VERIFIKASI SUBMISSIONS */}
         {activeTab === "submissions" && (
-          <section className="bg-white rounded-3xl border border-[#DDE3DF] shadow-xs p-6 space-y-6">
+          <section className="bg-white rounded-3xl border border-[#D8E5EB] shadow-xs p-6 space-y-6">
             {/* Filter status */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#DDE3DF] pb-4">
-              <h2 className="text-lg font-bold text-[#123B2A]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D8E5EB] pb-4">
+              <h2 className="text-lg font-bold text-[#00414F]">
                 Daftar Pengajuan Masuk
               </h2>
 
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs text-[#68746E] mr-1 font-semibold">Filter:</span>
+                <span className="text-xs text-[#53707B] mr-1 font-semibold">Filter:</span>
                 {[
                   { key: "all", label: "Semua" },
                   { key: "pending", label: "Menunggu" },
@@ -269,8 +269,8 @@ export function AdminDashboardClient({
                     onClick={() => setFilterStatus(st.key)}
                     className={`text-xs px-3 py-1.5 rounded-xl font-bold transition-colors ${
                       filterStatus === st.key
-                        ? "bg-[#1C6244] text-white"
-                        : "bg-[#FBF7EE] text-[#68746E] hover:bg-[#F2EADB]"
+                        ? "bg-[#008BA9] text-white"
+                        : "bg-[#FBF7EE] text-[#53707B] hover:bg-[#EDF4F7]"
                     }`}
                   >
                     {st.label}
@@ -291,7 +291,7 @@ export function AdminDashboardClient({
                   const statusBadges: Record<string, any> = {
                     pending: { label: "Menunggu Verifikasi", bg: "bg-amber-100 text-amber-900" },
                     needs_revision: { label: "Perlu Perbaikan", bg: "bg-blue-100 text-blue-900" },
-                    approved: { label: "Disetujui / Aktif", bg: "bg-[#E6F1EA] text-[#1C6244]" },
+                    approved: { label: "Disetujui / Aktif", bg: "bg-[#E6F7FA] text-[#008BA9]" },
                     rejected: { label: "Ditolak", bg: "bg-red-100 text-red-900" },
                   };
 
@@ -303,26 +303,26 @@ export function AdminDashboardClient({
                   return (
                     <div
                       key={sub.id}
-                      className="p-4 sm:p-5 rounded-2xl border border-[#DDE3DF] bg-[#FBF7EE] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      className="p-4 sm:p-5 rounded-2xl border border-[#D8E5EB] bg-[#FBF7EE] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${badge.bg}`}>
                             {badge.label}
                           </span>
-                          <span className="text-xs text-[#68746E]">
+                          <span className="text-xs text-[#53707B]">
                             ID: <strong className="font-mono">{sub.id}</strong>
                           </span>
-                          <span className="text-xs text-[#68746E]">
+                          <span className="text-xs text-[#53707B]">
                             • {formatDateIndo(sub.createdAt)}
                           </span>
                         </div>
 
-                        <h3 className="text-base font-bold text-[#1D2722]">
+                        <h3 className="text-base font-bold text-[#0F242A]">
                           {parsedPayload.umkm?.name || "Nama Usaha Baru"}
                         </h3>
 
-                        <p className="text-xs text-[#68746E]">
+                        <p className="text-xs text-[#53707B]">
                           Pemohon: <strong>{parsedPayload.owner?.fullName || sub.submitterName}</strong> • HP: {parsedPayload.contact?.whatsapp || sub.submitterPhone} • Dusun: {parsedPayload.location?.hamlet || "-"}
                         </p>
                       </div>
@@ -331,7 +331,7 @@ export function AdminDashboardClient({
                         <button
                           type="button"
                           onClick={() => setSelectedSubmission(sub)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-[#1C6244] text-[#123B2A] hover:text-white border border-[#DDE3DF] rounded-xl text-xs font-bold transition-all shadow-xs"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-[#008BA9] text-[#00414F] hover:text-white border border-[#D8E5EB] rounded-xl text-xs font-bold transition-all shadow-xs"
                         >
                           <Eye className="w-4 h-4" />
                           <span>Periksa Detail</span>
@@ -342,7 +342,7 @@ export function AdminDashboardClient({
                 })}
               </div>
             ) : (
-              <div className="p-8 text-center text-sm text-[#68746E]">
+              <div className="p-8 text-center text-sm text-[#53707B]">
                 Tidak ada pengajuan yang sesuai dengan filter.
               </div>
             )}
@@ -351,8 +351,8 @@ export function AdminDashboardClient({
 
         {/* TAB 2: SEMUA UMKM */}
         {activeTab === "umkm" && (
-          <section className="bg-white rounded-3xl border border-[#DDE3DF] shadow-xs p-6 space-y-6">
-            <h2 className="text-lg font-bold text-[#123B2A] border-b border-[#DDE3DF] pb-4">
+          <section className="bg-white rounded-3xl border border-[#D8E5EB] shadow-xs p-6 space-y-6">
+            <h2 className="text-lg font-bold text-[#00414F] border-b border-[#D8E5EB] pb-4">
               Manajemen Seluruh Profil UMKM ({umkmList.length})
             </h2>
 
@@ -360,30 +360,30 @@ export function AdminDashboardClient({
               {umkmList.map((u) => (
                 <div
                   key={u.id}
-                  className="p-4 rounded-2xl border border-[#DDE3DF] bg-[#FBF7EE] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  className="p-4 rounded-2xl border border-[#D8E5EB] bg-[#FBF7EE] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
                       <span
                         className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
                           u.status === "active"
-                            ? "bg-[#E6F1EA] text-[#1C6244]"
+                            ? "bg-[#E6F7FA] text-[#008BA9]"
                             : "bg-red-100 text-red-900"
                         }`}
                       >
                         {u.status === "active" ? "Aktif / Terbit" : "Ditangguhkan"}
                       </span>
-                      <span className="text-xs text-[#68746E]">
+                      <span className="text-xs text-[#53707B]">
                         Kategori: {u.categoryName || "Umum"}
                       </span>
                     </div>
 
-                    <h3 className="text-base font-bold text-[#1D2722] flex items-center gap-2">
+                    <h3 className="text-base font-bold text-[#0F242A] flex items-center gap-2">
                       <span>{u.name}</span>
                       <Link
                         href={`/umkm/${u.slug}`}
                         target="_blank"
-                        className="text-[#1C6244] hover:underline"
+                        className="text-[#008BA9] hover:underline"
                       >
                         <ExternalLink className="w-3.5 h-3.5 inline" />
                       </Link>
@@ -411,8 +411,8 @@ export function AdminDashboardClient({
 
         {/* TAB 3: AUDIT TRAIL LOGS */}
         {activeTab === "audit" && (
-          <section className="bg-white rounded-3xl border border-[#DDE3DF] shadow-xs p-6 space-y-6">
-            <h2 className="text-lg font-bold text-[#123B2A] border-b border-[#DDE3DF] pb-4">
+          <section className="bg-white rounded-3xl border border-[#D8E5EB] shadow-xs p-6 space-y-6">
+            <h2 className="text-lg font-bold text-[#00414F] border-b border-[#D8E5EB] pb-4">
               Audit Trail Log Aktivitas Admin (Append-Only)
             </h2>
 
@@ -420,19 +420,19 @@ export function AdminDashboardClient({
               {auditLogs.map((log) => (
                 <div
                   key={log.id}
-                  className="p-3.5 rounded-xl border border-[#DDE3DF] bg-[#FBF7EE] text-xs space-y-1"
+                  className="p-3.5 rounded-xl border border-[#D8E5EB] bg-[#FBF7EE] text-xs space-y-1"
                 >
-                  <div className="flex items-center justify-between text-[#68746E]">
-                    <span className="font-bold text-[#1D2722]">
+                  <div className="flex items-center justify-between text-[#53707B]">
+                    <span className="font-bold text-[#0F242A]">
                       {log.actorName || "Admin"} ({log.actorRole})
                     </span>
                     <span>{formatDateIndo(log.createdAt)}</span>
                   </div>
-                  <p className="font-semibold text-[#1C6244]">
+                  <p className="font-semibold text-[#008BA9]">
                     AKSI: {log.action} • Objek: {log.entityType} ({log.entityId})
                   </p>
                   {log.reason && (
-                    <p className="text-[#68746E]">Catatan: {log.reason}</p>
+                    <p className="text-[#53707B]">Catatan: {log.reason}</p>
                   )}
                 </div>
               ))}
@@ -444,20 +444,20 @@ export function AdminDashboardClient({
       {/* Modal Pemeriksaan Detail Pengajuan */}
       {selectedSubmission && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl border border-[#DDE3DF] max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl my-8">
-            <div className="flex items-center justify-between border-b border-[#DDE3DF] pb-3">
+          <div className="bg-white rounded-3xl border border-[#D8E5EB] max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl my-8">
+            <div className="flex items-center justify-between border-b border-[#D8E5EB] pb-3">
               <div>
-                <span className="text-xs font-bold uppercase text-[#68746E]">
+                <span className="text-xs font-bold uppercase text-[#53707B]">
                   Layar Pemeriksaan Pengajuan
                 </span>
-                <h3 className="text-lg font-bold text-[#123B2A]">
+                <h3 className="text-lg font-bold text-[#00414F]">
                   ID: {selectedSubmission.id}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedSubmission(null)}
-                className="text-[#68746E] hover:text-[#1D2722] p-1 font-bold text-lg"
+                className="text-[#53707B] hover:text-[#0F242A] p-1 font-bold text-lg"
               >
                 ✕
               </button>
@@ -477,11 +477,11 @@ export function AdminDashboardClient({
               } catch {}
 
               return (
-                <div className="space-y-4 text-xs sm:text-sm text-[#1D2722]">
+                <div className="space-y-4 text-xs sm:text-sm text-[#0F242A]">
                   {/* Pemohon & Profil */}
-                  <div className="bg-[#FBF7EE] p-4 rounded-2xl space-y-2 border border-[#DDE3DF]">
-                    <h4 className="font-bold text-[#123B2A] flex items-center gap-1.5">
-                      <User className="w-4 h-4 text-[#1C6244]" />
+                  <div className="bg-[#FBF7EE] p-4 rounded-2xl space-y-2 border border-[#D8E5EB]">
+                    <h4 className="font-bold text-[#00414F] flex items-center gap-1.5">
+                      <User className="w-4 h-4 text-[#008BA9]" />
                       <span>Data Pemohon & Usaha</span>
                     </h4>
                     <p>
@@ -499,9 +499,9 @@ export function AdminDashboardClient({
                   </div>
 
                   {/* Lokasi & Kontak */}
-                  <div className="bg-[#FBF7EE] p-4 rounded-2xl space-y-2 border border-[#DDE3DF]">
-                    <h4 className="font-bold text-[#123B2A] flex items-center gap-1.5">
-                      <MapPin className="w-4 h-4 text-[#BD643F]" />
+                  <div className="bg-[#FBF7EE] p-4 rounded-2xl space-y-2 border border-[#D8E5EB]">
+                    <h4 className="font-bold text-[#00414F] flex items-center gap-1.5">
+                      <MapPin className="w-4 h-4 text-[#D08E0D]" />
                       <span>Lokasi & Kontak Pemesanan</span>
                     </h4>
                     <p>
@@ -517,9 +517,9 @@ export function AdminDashboardClient({
 
                   {/* Produk Pertama */}
                   {p.product && (
-                    <div className="bg-[#FBF7EE] p-4 rounded-2xl space-y-2 border border-[#DDE3DF]">
-                      <h4 className="font-bold text-[#123B2A] flex items-center gap-1.5">
-                        <Package className="w-4 h-4 text-[#1C6244]" />
+                    <div className="bg-[#FBF7EE] p-4 rounded-2xl space-y-2 border border-[#D8E5EB]">
+                      <h4 className="font-bold text-[#00414F] flex items-center gap-1.5">
+                        <Package className="w-4 h-4 text-[#008BA9]" />
                         <span>Produk Pertama yang Diajukan</span>
                       </h4>
                       <p>
@@ -537,21 +537,21 @@ export function AdminDashboardClient({
                   {/* Aksi Moderasi */}
                   {selectedSubmission.status === "pending" ||
                   selectedSubmission.status === "needs_revision" ? (
-                    <div className="pt-4 border-t border-[#DDE3DF] space-y-4">
-                      <h4 className="font-bold text-[#123B2A]">
+                    <div className="pt-4 border-t border-[#D8E5EB] space-y-4">
+                      <h4 className="font-bold text-[#00414F]">
                         Keputusan Verifikasi Admin:
                       </h4>
 
                       {/* Tombol Setujui */}
-                      <div className="p-3 bg-[#E6F1EA] rounded-2xl flex items-center justify-between gap-3">
-                        <div className="text-xs text-[#123B2A]">
+                      <div className="p-3 bg-[#E6F7FA] rounded-2xl flex items-center justify-between gap-3">
+                        <div className="text-xs text-[#00414F]">
                           <strong>Setujui & Terbitkan:</strong> UMKM dan produk akan langsung tayang di katalog publik.
                         </div>
                         <button
                           type="button"
                           disabled={isProcessing}
                           onClick={() => handleApprove(selectedSubmission.id)}
-                          className="px-5 py-2.5 bg-[#1C6244] hover:bg-[#174C36] text-white text-xs font-bold rounded-xl shadow-xs shrink-0 disabled:opacity-50"
+                          className="px-5 py-2.5 bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold rounded-xl shadow-xs shrink-0 disabled:opacity-50"
                         >
                           Setujui Sekarang
                         </button>
@@ -567,7 +567,7 @@ export function AdminDashboardClient({
                           value={revisionNote}
                           onChange={(e) => setRevisionNote(e.target.value)}
                           placeholder="contoh: Mohon perjelas deskripsi bahan dan foto produk..."
-                          className="w-full bg-white border border-blue-300 rounded-xl p-2.5 text-xs text-[#1D2722]"
+                          className="w-full bg-white border border-blue-300 rounded-xl p-2.5 text-xs text-[#0F242A]"
                         />
                         <button
                           type="button"
@@ -589,7 +589,7 @@ export function AdminDashboardClient({
                           value={rejectReason}
                           onChange={(e) => setRejectReason(e.target.value)}
                           placeholder="contoh: Bukan merupakan warga atau unit usaha di wilayah desa..."
-                          className="w-full bg-white border border-red-300 rounded-xl p-2.5 text-xs text-[#1D2722]"
+                          className="w-full bg-white border border-red-300 rounded-xl p-2.5 text-xs text-[#0F242A]"
                         />
                         <button
                           type="button"

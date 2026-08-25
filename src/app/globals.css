@@ -4,24 +4,44 @@
 
 @layer base {
   :root {
-    --green-950: #123b2a;
-    --green-900: #174c36;
-    --green-800: #1c6244;
-    --green-100: #e6f1ea;
-    --cream: #fbf7ee;
-    --cream-deep: #f2eadb;
-    --terracotta: #bd643f;
-    --ink: #1d2722;
-    --muted: #68746e;
-    --line: #dde3df;
+    /* Palet Resmi Desa Temon Wetan */
+    --primary-base: #008ba9;
+    --primary-dark: #006a82;
+    --primary-deep: #00414f;
+    --primary-light: #e6f7fa;
+
+    --secondary-base: #d08e0d;
+    --secondary-dark: #946200;
+    --secondary-light: #fef7e6;
+
+    --accent-base: #00ba88;
+    --accent-dark: #00966d;
+    --accent-light: #e6fbf5;
+
+    --surface: #f7fafc;
+    --surface-card: #ffffff;
+    --surface-muted: #edf4f7;
+
+    --ink: #0f242a;
+    --muted: #53707b;
+    --line: #d8e5eb;
     --white: #ffffff;
-    --danger: #b91c1c;
-    --warning: #b45309;
+    --danger: #dc2626;
+    --warning: #d08e0d;
+
+    /* Backward compatibility mappings */
+    --green-950: #00414f;
+    --green-900: #006a82;
+    --green-800: #008ba9;
+    --green-100: #e6f7fa;
+    --cream: #f7fafc;
+    --cream-deep: #edf4f7;
+    --terracotta: #d08e0d;
   }
 
   body {
-    background-color: #fbf7ee;
-    color: #1d2722;
+    background-color: var(--surface);
+    color: var(--ink);
     font-family: var(--font-plus-jakarta-sans), 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
@@ -29,7 +49,7 @@
 
   /* Accessible focus styling */
   *:focus-visible {
-    outline: 2px solid #1c6244;
+    outline: 2px solid var(--primary-base);
     outline-offset: 2px;
   }
 }

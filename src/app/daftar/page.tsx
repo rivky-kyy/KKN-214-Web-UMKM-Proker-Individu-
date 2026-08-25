@@ -4,12 +4,12 @@ import { MobileBottomNav } from "@/components/public/MobileBottomNav";
 import { RegistrationWizard } from "@/components/forms/RegistrationWizard";
 import { getActiveCategories } from "@/domain/categories/queries";
 import { getActiveHamlets } from "@/domain/umkm/queries";
-import { PlusCircle, ShieldCheck } from "lucide-react";
+import { PlusCircle } from "lucide-react";
 
 export const metadata = {
-  title: "Daftarkan Usaha UMKM Anda — Etalase UMKM Desa",
+  title: "Daftarkan Usaha UMKM Anda — Etalase UMKM Desa Temon Wetan",
   description:
-    "Formulir pendaftaran digital bagi pelaku usaha desa. Gratis, mudah, dan langsung diverifikasi oleh tim admin pengelola desa.",
+    "Formulir pendaftaran digital bagi pelaku usaha desa. Gratis, mudah, dan langsung diverifikasi oleh tim admin pengelola Kalurahan Temon Wetan.",
 };
 
 export default async function DaftarPage() {
@@ -38,14 +38,14 @@ export default async function DaftarPage() {
       <main className="flex-1 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 w-full">
         {/* Header Title */}
         <div className="text-center max-w-2xl mx-auto mb-8 space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#E6F1EA] text-[#123B2A] text-xs font-bold">
-            <PlusCircle className="w-3.5 h-3.5 text-[#1C6244]" />
-            <span>Pendaftaran Etalase Digital Desa</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-light text-teal-dark text-xs font-bold border border-teal-official/20">
+            <PlusCircle className="w-3.5 h-3.5 text-teal-official" />
+            <span>Pendaftaran Etalase Digital Desa Temon Wetan</span>
           </div>
-          <h1 className="text-2xl sm:text-4xl font-extrabold text-[#123B2A]">
+          <h1 className="text-2xl sm:text-4xl font-extrabold text-ink">
             Daftarkan UMKM Anda Sekarang
           </h1>
-          <p className="text-xs sm:text-sm text-[#68746E]">
+          <p className="text-xs sm:text-sm text-muted">
             Lengkapi 5 tahap formulir sederhana berikut untuk mempromosikan produk lokal Anda ke masyarakat luas.
           </p>
         </div>

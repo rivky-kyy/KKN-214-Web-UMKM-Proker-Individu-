@@ -8,8 +8,8 @@ import Link from "next/link";
 import { Store, ShieldCheck, Lock, User, KeyRound, Sparkles } from "lucide-react";
 
 export const metadata = {
-  title: "Masuk ke Akun — Etalase UMKM Desa",
-  description: "Portal masuk untuk pemilik UMKM dan pengelola admin desa.",
+  title: "Masuk ke Akun — Etalase UMKM Desa Temon Wetan",
+  description: "Portal masuk untuk pemilik UMKM dan pengelola admin Kalurahan Temon Wetan.",
 };
 
 export default async function LoginPage({
@@ -34,17 +34,17 @@ export default async function LoginPage({
       <Header />
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6 my-8">
-        <div className="w-full max-w-md bg-white rounded-3xl border border-[#DDE3DF] shadow-md p-6 sm:p-8 space-y-6">
+        <div className="w-full max-w-md bg-white rounded-3xl border border-line shadow-md p-6 sm:p-8 space-y-6">
           {/* Header Card */}
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-[#E6F1EA] text-[#1C6244] flex items-center justify-center mx-auto shadow-xs">
+            <div className="w-12 h-12 rounded-2xl bg-teal-light text-teal-official flex items-center justify-center mx-auto shadow-xs">
               <Lock className="w-6 h-6" />
             </div>
-            <h1 className="text-2xl font-extrabold text-[#123B2A]">
-              Masuk ke Portal
+            <h1 className="text-2xl font-extrabold text-ink">
+              Masuk ke Portal UMKM
             </h1>
-            <p className="text-xs sm:text-sm text-[#68746E]">
-              Kelola profil usaha, produk, dan verifikasi etalase desa.
+            <p className="text-xs sm:text-sm text-muted">
+              Kelola profil usaha, produk, dan verifikasi etalase Desa Temon Wetan.
             </p>
           </div>
 
@@ -60,19 +60,19 @@ export default async function LoginPage({
             <div className="space-y-1">
               <label
                 htmlFor="identifier"
-                className="block text-xs font-bold uppercase tracking-wider text-[#1D2722]"
+                className="block text-xs font-bold uppercase tracking-wider text-ink"
               >
                 Email atau Nomor Telepon
               </label>
               <div className="relative">
-                <User className="w-4 h-4 text-[#68746E] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <User className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="identifier"
                   name="identifier"
                   type="text"
                   required
                   placeholder="contoh: siti@umkm.id atau 08123456789"
-                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244] focus:outline-none transition-colors"
+                  className="w-full bg-surface border border-line rounded-xl pl-10 pr-4 py-2.5 text-sm text-ink focus:bg-white focus:border-teal-official focus:outline-none transition-colors"
                 />
               </div>
             </div>
@@ -80,35 +80,35 @@ export default async function LoginPage({
             <div className="space-y-1">
               <label
                 htmlFor="password"
-                className="block text-xs font-bold uppercase tracking-wider text-[#1D2722]"
+                className="block text-xs font-bold uppercase tracking-wider text-ink"
               >
                 Kata Sandi
               </label>
               <div className="relative">
-                <KeyRound className="w-4 h-4 text-[#68746E] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <KeyRound className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   id="password"
                   name="password"
                   type="password"
                   required
                   placeholder="••••••••"
-                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244] focus:outline-none transition-colors"
+                  className="w-full bg-surface border border-line rounded-xl pl-10 pr-4 py-2.5 text-sm text-ink focus:bg-white focus:border-teal-official focus:outline-none transition-colors"
                 />
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full py-3.5 bg-[#1C6244] hover:bg-[#174C36] text-white font-bold rounded-xl text-sm shadow-sm transition-colors mt-2"
+              className="w-full py-3.5 bg-teal-official hover:bg-teal-dark text-white font-bold rounded-xl text-sm shadow-sm transition-colors mt-2"
             >
               Masuk Sekarang
             </button>
           </form>
 
           {/* Quick Demo Logins Box (Memudahkan Uji Coba) */}
-          <div className="pt-4 border-t border-[#DDE3DF] space-y-2.5">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-[#123B2A]">
-              <Sparkles className="w-3.5 h-3.5 text-[#BD643F]" />
+          <div className="pt-4 border-t border-line space-y-2.5">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-ink">
+              <Sparkles className="w-3.5 h-3.5 text-gold-official" />
               <span>Akses Cepat Mode Uji Coba Demo:</span>
             </div>
 
@@ -116,9 +116,9 @@ export default async function LoginPage({
               <form action={quickDemoLoginAction.bind(null, "owner")}>
                 <button
                   type="submit"
-                  className="w-full py-2 px-3 rounded-xl bg-[#F2EADB] hover:bg-[#DDE3DF] text-[#123B2A] text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
+                  className="w-full py-2 px-3 rounded-xl bg-teal-light hover:bg-teal-official hover:text-white text-teal-dark text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
                 >
-                  <Store className="w-3.5 h-3.5 text-[#1C6244]" />
+                  <Store className="w-3.5 h-3.5" />
                   <span>Pemilik UMKM</span>
                 </button>
               </form>
@@ -126,9 +126,9 @@ export default async function LoginPage({
               <form action={quickDemoLoginAction.bind(null, "admin")}>
                 <button
                   type="submit"
-                  className="w-full py-2 px-3 rounded-xl bg-[#E6F1EA] hover:bg-[#DDE3DF] text-[#123B2A] text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
+                  className="w-full py-2 px-3 rounded-xl bg-surface-muted hover:bg-teal-official hover:text-white text-ink text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
                 >
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#1C6244]" />
+                  <ShieldCheck className="w-3.5 h-3.5" />
                   <span>Admin Desa</span>
                 </button>
               </form>
@@ -136,9 +136,9 @@ export default async function LoginPage({
           </div>
 
           {/* Belum punya usaha? */}
-          <div className="text-center text-xs text-[#68746E]">
+          <div className="text-center text-xs text-muted">
             Belum mendaftarkan UMKM Anda?{" "}
-            <Link href="/daftar" className="font-bold text-[#1C6244] hover:underline">
+            <Link href="/daftar" className="font-bold text-teal-official hover:underline">
               Daftarkan Usaha Sekarang
             </Link>
           </div>

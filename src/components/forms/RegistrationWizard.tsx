@@ -144,33 +144,33 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
 
   if (successData) {
     return (
-      <div className="bg-white rounded-3xl border border-[#DDE3DF] p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-6 shadow-md">
-        <div className="w-20 h-20 rounded-3xl bg-[#E6F1EA] text-[#1C6244] flex items-center justify-center mx-auto shadow-sm">
+      <div className="bg-white rounded-3xl border border-[#D8E5EB] p-8 sm:p-12 text-center max-w-2xl mx-auto space-y-6 shadow-md">
+        <div className="w-20 h-20 rounded-3xl bg-[#E6F7FA] text-[#008BA9] flex items-center justify-center mx-auto shadow-sm">
           <CheckCircle2 className="w-10 h-10" />
         </div>
 
         <div className="space-y-2">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#1C6244] bg-[#E6F1EA] px-3 py-1 rounded-full">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#008BA9] bg-[#E6F7FA] px-3 py-1 rounded-full">
             Pengajuan Berhasil Dikirim
           </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#123B2A]">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-[#00414F]">
             Terima Kasih, {formData.owner.fullName}!
           </h2>
-          <p className="text-sm text-[#68746E] leading-relaxed max-w-md mx-auto">
+          <p className="text-sm text-[#53707B] leading-relaxed max-w-md mx-auto">
             Pengajuan etalase usaha <strong>"{successData.umkmName}"</strong> telah kami terima dengan nomor registrasi:
           </p>
-          <div className="p-3 bg-[#F2EADB] rounded-xl font-mono font-bold text-sm text-[#123B2A] inline-block">
+          <div className="p-3 bg-[#EDF4F7] rounded-xl font-mono font-bold text-sm text-[#00414F] inline-block">
             {successData.submissionId}
           </div>
         </div>
 
         {/* Informasi Tahapan Selanjutnya */}
-        <div className="bg-[#FBF7EE] p-5 rounded-2xl border border-[#DDE3DF] text-left text-xs sm:text-sm text-[#1D2722] space-y-3">
-          <h4 className="font-bold text-[#123B2A] flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#BD643F]" />
+        <div className="bg-[#FBF7EE] p-5 rounded-2xl border border-[#D8E5EB] text-left text-xs sm:text-sm text-[#0F242A] space-y-3">
+          <h4 className="font-bold text-[#00414F] flex items-center gap-2">
+            <Clock className="w-4 h-4 text-[#D08E0D]" />
             <span>Tahapan Selanjutnya:</span>
           </h4>
-          <ul className="list-disc pl-5 space-y-1.5 text-[#68746E]">
+          <ul className="list-disc pl-5 space-y-1.5 text-[#53707B]">
             <li>Tim Admin Desa akan meninjau kelengkapan identitas dan foto usaha Anda (estimasi 1–3 hari kerja).</li>
             <li>Anda dapat memantau status pengajuan atau memperbaiki data melalui Dashboard Pemilik.</li>
             <li>Setelah disetujui, etalase usaha Anda akan langsung tayang aktif di website.</li>
@@ -180,14 +180,14 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
         <div className="pt-4 flex flex-col sm:flex-row gap-3 justify-center">
           <Link
             href="/dashboard/pemilik"
-            className="inline-flex items-center justify-center gap-2 bg-[#1C6244] hover:bg-[#174C36] text-white px-8 py-3.5 rounded-xl font-bold text-sm shadow-sm transition-colors"
+            className="inline-flex items-center justify-center gap-2 bg-[#008BA9] hover:bg-[#006A82] text-white px-8 py-3.5 rounded-xl font-bold text-sm shadow-sm transition-colors"
           >
             <span>Buka Dashboard Pemilik</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
           <Link
             href="/"
-            className="inline-flex items-center justify-center gap-2 bg-[#F2EADB] hover:bg-[#DDE3DF] text-[#123B2A] px-6 py-3.5 rounded-xl font-bold text-sm transition-colors"
+            className="inline-flex items-center justify-center gap-2 bg-[#EDF4F7] hover:bg-[#D8E5EB] text-[#00414F] px-6 py-3.5 rounded-xl font-bold text-sm transition-colors"
           >
             <span>Kembali ke Beranda</span>
           </Link>
@@ -197,9 +197,9 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
   }
 
   return (
-    <div className="bg-white rounded-3xl border border-[#DDE3DF] shadow-md overflow-hidden">
+    <div className="bg-white rounded-3xl border border-[#D8E5EB] shadow-md overflow-hidden">
       {/* Stepper Header */}
-      <div className="bg-[#F2EADB]/50 border-b border-[#DDE3DF] px-4 sm:px-8 py-6">
+      <div className="bg-[#EDF4F7]/50 border-b border-[#D8E5EB] px-4 sm:px-8 py-6">
         <div className="flex items-center justify-between gap-2 overflow-x-auto no-scrollbar">
           {stepsConfig.map((s, idx) => {
             const Icon = s.icon;
@@ -211,10 +211,10 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                 <div
                   className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-colors ${
                     isCurrent
-                      ? "bg-[#1C6244] text-white shadow-xs"
+                      ? "bg-[#008BA9] text-white shadow-xs"
                       : isDone
-                      ? "bg-[#E6F1EA] text-[#1C6244]"
-                      : "bg-white text-[#68746E] border border-[#DDE3DF]"
+                      ? "bg-[#E6F7FA] text-[#008BA9]"
+                      : "bg-white text-[#53707B] border border-[#D8E5EB]"
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -222,7 +222,7 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                   <span className="sm:hidden">{s.num}</span>
                 </div>
                 {idx < stepsConfig.length - 1 && (
-                  <div className="w-4 sm:w-8 h-[2px] bg-[#DDE3DF]" />
+                  <div className="w-4 sm:w-8 h-[2px] bg-[#D8E5EB]" />
                 )}
               </div>
             );
@@ -243,15 +243,15 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
         {step === 1 && (
           <div className="space-y-5">
             <div>
-              <h3 className="text-xl font-bold text-[#123B2A]">Tahap 1: Data Pemilik Usaha</h3>
-              <p className="text-xs sm:text-sm text-[#68746E]">
+              <h3 className="text-xl font-bold text-[#00414F]">Tahap 1: Data Pemilik Usaha</h3>
+              <p className="text-xs sm:text-sm text-[#53707B]">
                 Informasi ini digunakan oleh Admin Desa untuk memverifikasi penanggung jawab usaha.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                <label className="block text-xs font-bold uppercase text-[#0F242A]">
                   Nama Lengkap Pemilik *
                 </label>
                 <input
@@ -265,12 +265,12 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                     })
                   }
                   placeholder="contoh: Ibu Rahayu Lestari"
-                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                  className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                <label className="block text-xs font-bold uppercase text-[#0F242A]">
                   Nomor HP / WhatsApp *
                 </label>
                 <input
@@ -285,12 +285,12 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                     })
                   }
                   placeholder="contoh: 081234567890"
-                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                  className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                <label className="block text-xs font-bold uppercase text-[#0F242A]">
                   Alamat Email *
                 </label>
                 <input
@@ -304,12 +304,12 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                     })
                   }
                   placeholder="contoh: rahayu@gmail.com"
-                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                  className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                <label className="block text-xs font-bold uppercase text-[#0F242A]">
                   Kata Sandi Akun Baru
                 </label>
                 <input
@@ -322,7 +322,7 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                     })
                   }
                   placeholder="Buat sandi untuk login kelola UMKM"
-                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                  className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                 />
               </div>
             </div>
@@ -333,8 +333,8 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
         {step === 2 && (
           <div className="space-y-5">
             <div>
-              <h3 className="text-xl font-bold text-[#123B2A]">Tahap 2: Profil & Identitas Usaha</h3>
-              <p className="text-xs sm:text-sm text-[#68746E]">
+              <h3 className="text-xl font-bold text-[#00414F]">Tahap 2: Profil & Identitas Usaha</h3>
+              <p className="text-xs sm:text-sm text-[#53707B]">
                 Jelaskan nama usaha, kategori, dan keunggulan produk yang Anda buat.
               </p>
             </div>
@@ -342,7 +342,7 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
                     Nama UMKM / Usaha *
                   </label>
                   <input
@@ -356,12 +356,12 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                       })
                     }
                     placeholder="contoh: Keripik Balado Bu Siti"
-                    className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                    className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
                     Kategori Usaha *
                   </label>
                   <select
@@ -372,7 +372,7 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                         umkm: { ...formData.umkm, categoryId: e.target.value },
                       })
                     }
-                    className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                    className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                   >
                     {categories.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -384,7 +384,7 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                <label className="block text-xs font-bold uppercase text-[#0F242A]">
                   Ringkasan Usaha (1–2 Kalimat Singkat) *
                 </label>
                 <input
@@ -398,12 +398,12 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                     })
                   }
                   placeholder="contoh: Olahan keripik singkong renyah dengan aneka rempah tradisional."
-                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                  className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                <label className="block text-xs font-bold uppercase text-[#0F242A]">
                   Cerita / Deskripsi Lengkap Usaha *
                 </label>
                 <textarea
@@ -417,7 +417,7 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                     })
                   }
                   placeholder="Ceritakan proses pembuatan, keunggulan bahan baku lokal, atau sejarah usaha Anda..."
-                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                  className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                 />
               </div>
             </div>
@@ -428,8 +428,8 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
         {step === 3 && (
           <div className="space-y-5">
             <div>
-              <h3 className="text-xl font-bold text-[#123B2A]">Tahap 3: Lokasi & Kontak Penjual</h3>
-              <p className="text-xs sm:text-sm text-[#68746E]">
+              <h3 className="text-xl font-bold text-[#00414F]">Tahap 3: Lokasi & Kontak Penjual</h3>
+              <p className="text-xs sm:text-sm text-[#53707B]">
                 Atur bagaimana pembeli dapat menghubungi dan menemukan lokasi etalase Anda.
               </p>
             </div>
@@ -437,7 +437,7 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
                     Wilayah Dusun *
                   </label>
                   <select
@@ -448,7 +448,7 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                         location: { ...formData.location, hamlet: e.target.value },
                       })
                     }
-                    className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                    className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                   >
                     {hamlets.map((h) => (
                       <option key={h} value={h}>
@@ -459,7 +459,7 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
                     Nomor WhatsApp Pemesanan *
                   </label>
                   <input
@@ -473,13 +473,13 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                       })
                     }
                     placeholder="contoh: 081234567890"
-                    className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                    className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                <label className="block text-xs font-bold uppercase text-[#0F242A]">
                   Alamat Lengkap Usaha *
                 </label>
                 <textarea
@@ -493,12 +493,12 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                     })
                   }
                   placeholder="contoh: RT 02 / RW 01, Dekat Lapangan Desa, Dusun Krajan"
-                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                  className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                 />
               </div>
 
               {/* Opsi Privasi Sesuai Invariant 8 & OD-006 */}
-              <div className="p-4 bg-[#F2EADB] rounded-2xl space-y-2">
+              <div className="p-4 bg-[#EDF4F7] rounded-2xl space-y-2">
                 <label className="flex items-center gap-3 cursor-pointer">
                   <input
                     type="checkbox"
@@ -509,13 +509,13 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                         location: { ...formData.location, addressPublic: e.target.checked },
                       })
                     }
-                    className="w-4 h-4 text-[#1C6244] rounded"
+                    className="w-4 h-4 text-[#008BA9] rounded"
                   />
-                  <span className="text-xs sm:text-sm font-semibold text-[#123B2A]">
+                  <span className="text-xs sm:text-sm font-semibold text-[#00414F]">
                     Tampilkan alamat lengkap secara terbuka kepada pengunjung
                   </span>
                 </label>
-                <p className="text-[11px] text-[#68746E] pl-7">
+                <p className="text-[11px] text-[#53707B] pl-7">
                   Jika tidak dicentang, hanya wilayah dusun yang akan ditampilkan demi privasi usaha rumahan.
                 </p>
               </div>
@@ -527,8 +527,8 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
         {step === 4 && (
           <div className="space-y-5">
             <div>
-              <h3 className="text-xl font-bold text-[#123B2A]">Tahap 4: Tambahkan Produk Pertama</h3>
-              <p className="text-xs sm:text-sm text-[#68746E]">
+              <h3 className="text-xl font-bold text-[#00414F]">Tahap 4: Tambahkan Produk Pertama</h3>
+              <p className="text-xs sm:text-sm text-[#53707B]">
                 Masukkan minimal satu produk unggulan yang siap Anda tampilkan kepada calon pembeli.
               </p>
             </div>
@@ -536,7 +536,7 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
                     Nama Produk Unggulan *
                   </label>
                   <input
@@ -550,12 +550,12 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                       })
                     }
                     placeholder="contoh: Keripik Singkong Balado 250g"
-                    className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                    className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
                     Harga Satuan (Rupiah) *
                   </label>
                   <input
@@ -569,13 +569,13 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                       })
                     }
                     placeholder="contoh: 20000"
-                    className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                    className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                   />
                 </div>
               </div>
 
               <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase text-[#1D2722]">
+                <label className="block text-xs font-bold uppercase text-[#0F242A]">
                   Deskripsi & Komposisi Produk *
                 </label>
                 <textarea
@@ -589,7 +589,7 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                     })
                   }
                   placeholder="Jelaskan rasa, bahan baku, berat bersih, atau cara penyimpanan produk..."
-                  className="w-full bg-[#FBF7EE] border border-[#DDE3DF] rounded-xl p-3 text-sm text-[#1D2722] focus:bg-white focus:border-[#1C6244]"
+                  className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                 />
               </div>
             </div>
@@ -600,45 +600,45 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
         {step === 5 && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl font-bold text-[#123B2A]">Tahap 5: Tinjau & Kirim Pengajuan</h3>
-              <p className="text-xs sm:text-sm text-[#68746E]">
+              <h3 className="text-xl font-bold text-[#00414F]">Tahap 5: Tinjau & Kirim Pengajuan</h3>
+              <p className="text-xs sm:text-sm text-[#53707B]">
                 Periksa kembali data Anda sebelum dikirimkan ke Admin Desa untuk proses verifikasi.
               </p>
             </div>
 
             {/* Preview Box */}
-            <div className="bg-[#FBF7EE] rounded-2xl p-5 sm:p-6 border border-[#DDE3DF] space-y-4 text-sm text-[#1D2722]">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-[#DDE3DF]">
+            <div className="bg-[#FBF7EE] rounded-2xl p-5 sm:p-6 border border-[#D8E5EB] space-y-4 text-sm text-[#0F242A]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-[#D8E5EB]">
                 <div>
-                  <span className="text-xs text-[#68746E] block">Pemilik Usaha:</span>
+                  <span className="text-xs text-[#53707B] block">Pemilik Usaha:</span>
                   <strong>{formData.owner.fullName}</strong> ({formData.owner.phone})
                 </div>
                 <div>
-                  <span className="text-xs text-[#68746E] block">Nama Usaha:</span>
+                  <span className="text-xs text-[#53707B] block">Nama Usaha:</span>
                   <strong>{formData.umkm.name}</strong>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-[#DDE3DF]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 border-b border-[#D8E5EB]">
                 <div>
-                  <span className="text-xs text-[#68746E] block">Lokasi & Dusun:</span>
-                  <span>{formData.location.hamlet}</span> — <span className="text-[#68746E]">{formData.location.addressLine}</span>
+                  <span className="text-xs text-[#53707B] block">Lokasi & Dusun:</span>
+                  <span>{formData.location.hamlet}</span> — <span className="text-[#53707B]">{formData.location.addressLine}</span>
                 </div>
                 <div>
-                  <span className="text-xs text-[#68746E] block">WhatsApp Pemesanan:</span>
+                  <span className="text-xs text-[#53707B] block">WhatsApp Pemesanan:</span>
                   <strong>{formData.contact.whatsapp}</strong>
                 </div>
               </div>
 
               <div>
-                <span className="text-xs text-[#68746E] block">Produk Pertama:</span>
+                <span className="text-xs text-[#53707B] block">Produk Pertama:</span>
                 <strong>{formData.product.name}</strong> —{" "}
-                <span className="text-[#BD643F] font-bold">{formatRupiah(formData.product.priceAmount)}</span>
+                <span className="text-[#D08E0D] font-bold">{formatRupiah(formData.product.priceAmount)}</span>
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-[#E6F1EA] border border-[#1C6244]/20 flex items-start gap-3 text-xs text-[#123B2A]">
-              <ShieldCheck className="w-5 h-5 text-[#1C6244] shrink-0 mt-0.5" />
+            <div className="p-4 rounded-2xl bg-[#E6F7FA] border border-[#008BA9]/20 flex items-start gap-3 text-xs text-[#00414F]">
+              <ShieldCheck className="w-5 h-5 text-[#008BA9] shrink-0 mt-0.5" />
               <span>
                 Dengan mengirimkan formulir ini, Anda menyatakan bahwa data usaha dan produk yang diajukan adalah benar dan bersedia diverifikasi oleh tim pengelola desa.
               </span>
@@ -647,13 +647,13 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
         )}
 
         {/* Footer Navigation Buttons */}
-        <div className="pt-6 border-t border-[#DDE3DF] flex flex-wrap items-center justify-between gap-3">
+        <div className="pt-6 border-t border-[#D8E5EB] flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             {step > 1 && (
               <button
                 type="button"
                 onClick={handleBack}
-                className="inline-flex items-center gap-2 py-3 px-5 rounded-xl border border-[#DDE3DF] bg-white text-[#1D2722] hover:bg-[#F2EADB] text-sm font-bold transition-colors"
+                className="inline-flex items-center gap-2 py-3 px-5 rounded-xl border border-[#D8E5EB] bg-white text-[#0F242A] hover:bg-[#EDF4F7] text-sm font-bold transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Kembali</span>
@@ -663,7 +663,7 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
             <button
               type="button"
               onClick={saveDraftLocally}
-              className="inline-flex items-center gap-1.5 py-3 px-4 rounded-xl text-xs font-semibold text-[#68746E] hover:text-[#1D2722] hover:bg-[#F2EADB] transition-colors"
+              className="inline-flex items-center gap-1.5 py-3 px-4 rounded-xl text-xs font-semibold text-[#53707B] hover:text-[#0F242A] hover:bg-[#EDF4F7] transition-colors"
             >
               <Save className="w-4 h-4" />
               <span>Simpan Draf</span>
@@ -675,7 +675,7 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 py-3.5 px-6 rounded-xl bg-[#1C6244] hover:bg-[#174C36] text-white text-sm font-bold shadow-sm transition-colors"
+                className="inline-flex items-center gap-2 py-3.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-sm font-bold shadow-sm transition-colors"
               >
                 <span>Lanjutkan</span>
                 <ArrowRight className="w-4 h-4" />
@@ -685,7 +685,7 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                 type="button"
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="inline-flex items-center gap-2 py-3.5 px-8 rounded-xl bg-[#1C6244] hover:bg-[#174C36] text-white text-sm font-bold shadow-md transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-2 py-3.5 px-8 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-sm font-bold shadow-md transition-colors disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <span>Mengirimkan Pengajuan...</span>

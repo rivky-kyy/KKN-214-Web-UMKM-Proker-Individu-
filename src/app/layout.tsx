@@ -40,7 +40,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 5,
-  themeColor: "#174C36",
+  themeColor: "#008BA9",
 };
 
 export default function RootLayout({
@@ -50,7 +50,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" className={plusJakartaSans.variable}>
-      <body className="bg-[#FBF7EE] text-[#1D2722] antialiased selection:bg-[#E6F1EA] selection:text-[#123B2A] flex flex-col min-h-screen">
+      <body className="bg-surface text-ink antialiased selection:bg-teal-light selection:text-teal-dark flex flex-col min-h-screen">
         {children}
       </body>
     </html>

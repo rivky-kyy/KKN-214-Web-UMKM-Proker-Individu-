@@ -443,172 +443,176 @@ export function AdminDashboardClient({
 
       {/* Modal Pemeriksaan Detail Pengajuan */}
       {selectedSubmission && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-3xl border border-[#D8E5EB] max-w-2xl w-full p-6 sm:p-8 space-y-6 shadow-2xl my-8">
-            <div className="flex items-center justify-between border-b border-[#D8E5EB] pb-3">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 flex items-center justify-center">
+          <div className="relative bg-white rounded-3xl border border-[#D8E5EB] max-w-2xl w-full p-5 sm:p-7 shadow-2xl my-auto max-h-[90vh] flex flex-col">
+            {/* Header Modal (Fixed di atas) */}
+            <div className="flex items-center justify-between border-b border-[#D8E5EB] pb-3 shrink-0">
               <div>
                 <span className="text-xs font-bold uppercase text-[#53707B]">
                   Layar Pemeriksaan Pengajuan
                 </span>
-                <h3 className="text-lg font-bold text-[#00414F]">
+                <h3 className="text-lg sm:text-xl font-bold text-[#00414F]">
                   ID: {selectedSubmission.id}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedSubmission(null)}
-                className="text-[#53707B] hover:text-[#0F242A] p-1 font-bold text-lg"
+                className="w-8 h-8 rounded-full bg-[#F7FAFC] hover:bg-[#EDF4F7] flex items-center justify-center text-[#53707B] hover:text-[#0F242A] font-bold text-base transition-colors"
+                aria-label="Tutup jendela pemeriksaan"
               >
                 ✕
               </button>
             </div>
 
             {actionError && (
-              <div className="p-3 bg-red-50 text-red-700 text-xs font-semibold rounded-xl">
+              <div className="p-3 my-2 bg-red-50 text-red-700 text-xs font-semibold rounded-xl shrink-0">
                 {actionError}
               </div>
             )}
 
-            {/* Snapshot Viewer */}
-            {(() => {
-              let p: any = {};
-              try {
-                p = JSON.parse(selectedSubmission.payloadSnapshot);
-              } catch {}
+            {/* Scrollable Content inside Modal */}
+            <div className="overflow-y-auto pr-1 sm:pr-2 space-y-4 pt-3 flex-1">
+              {(() => {
+                let p: any = {};
+                try {
+                  p = JSON.parse(selectedSubmission.payloadSnapshot);
+                } catch {}
 
-              return (
-                <div className="space-y-4 text-xs sm:text-sm text-[#0F242A]">
-                  {/* Pemohon & Profil */}
-                  <div className="bg-[#FBF7EE] p-4 rounded-2xl space-y-2 border border-[#D8E5EB]">
-                    <h4 className="font-bold text-[#00414F] flex items-center gap-1.5">
-                      <User className="w-4 h-4 text-[#008BA9]" />
-                      <span>Data Pemohon & Usaha</span>
-                    </h4>
-                    <p>
-                      <strong>Nama Pemilik:</strong> {p.owner?.fullName} ({p.owner?.phone})
-                    </p>
-                    <p>
-                      <strong>Nama Usaha:</strong> {p.umkm?.name}
-                    </p>
-                    <p>
-                      <strong>Ringkasan:</strong> {p.umkm?.summary}
-                    </p>
-                    <p>
-                      <strong>Deskripsi Usaha:</strong> {p.umkm?.description}
-                    </p>
-                  </div>
-
-                  {/* Lokasi & Kontak */}
-                  <div className="bg-[#FBF7EE] p-4 rounded-2xl space-y-2 border border-[#D8E5EB]">
-                    <h4 className="font-bold text-[#00414F] flex items-center gap-1.5">
-                      <MapPin className="w-4 h-4 text-[#D08E0D]" />
-                      <span>Lokasi & Kontak Pemesanan</span>
-                    </h4>
-                    <p>
-                      <strong>Dusun:</strong> {p.location?.hamlet}
-                    </p>
-                    <p>
-                      <strong>Alamat:</strong> {p.location?.addressLine}
-                    </p>
-                    <p>
-                      <strong>WhatsApp:</strong> {p.contact?.whatsapp}
-                    </p>
-                  </div>
-
-                  {/* Produk Pertama */}
-                  {p.product && (
-                    <div className="bg-[#FBF7EE] p-4 rounded-2xl space-y-2 border border-[#D8E5EB]">
+                return (
+                  <div className="space-y-4 text-xs sm:text-sm text-[#0F242A]">
+                    {/* Pemohon & Profil */}
+                    <div className="bg-[#F7FAFC] p-4 rounded-2xl space-y-2 border border-[#D8E5EB]">
                       <h4 className="font-bold text-[#00414F] flex items-center gap-1.5">
-                        <Package className="w-4 h-4 text-[#008BA9]" />
-                        <span>Produk Pertama yang Diajukan</span>
+                        <User className="w-4 h-4 text-[#008BA9]" />
+                        <span>Data Pemohon & Usaha</span>
                       </h4>
                       <p>
-                        <strong>Nama Produk:</strong> {p.product.name}
+                        <strong>Nama Pemilik:</strong> {p.owner?.fullName} ({p.owner?.phone})
                       </p>
                       <p>
-                        <strong>Harga:</strong> {formatRupiah(p.product.priceAmount)}
+                        <strong>Nama Usaha:</strong> {p.umkm?.name}
                       </p>
                       <p>
-                        <strong>Deskripsi Produk:</strong> {p.product.description}
+                        <strong>Ringkasan:</strong> {p.umkm?.summary}
+                      </p>
+                      <p>
+                        <strong>Deskripsi Usaha:</strong> {p.umkm?.description}
                       </p>
                     </div>
-                  )}
 
-                  {/* Aksi Moderasi */}
-                  {selectedSubmission.status === "pending" ||
-                  selectedSubmission.status === "needs_revision" ? (
-                    <div className="pt-4 border-t border-[#D8E5EB] space-y-4">
-                      <h4 className="font-bold text-[#00414F]">
-                        Keputusan Verifikasi Admin:
+                    {/* Lokasi & Kontak */}
+                    <div className="bg-[#F7FAFC] p-4 rounded-2xl space-y-2 border border-[#D8E5EB]">
+                      <h4 className="font-bold text-[#00414F] flex items-center gap-1.5">
+                        <MapPin className="w-4 h-4 text-[#D08E0D]" />
+                        <span>Lokasi & Kontak Pemesanan</span>
                       </h4>
+                      <p>
+                        <strong>Dusun:</strong> {p.location?.hamlet}
+                      </p>
+                      <p>
+                        <strong>Alamat:</strong> {p.location?.addressLine}
+                      </p>
+                      <p>
+                        <strong>WhatsApp:</strong> {p.contact?.whatsapp}
+                      </p>
+                    </div>
 
-                      {/* Tombol Setujui */}
-                      <div className="p-3 bg-[#E6F7FA] rounded-2xl flex items-center justify-between gap-3">
-                        <div className="text-xs text-[#00414F]">
-                          <strong>Setujui & Terbitkan:</strong> UMKM dan produk akan langsung tayang di katalog publik.
+                    {/* Produk Pertama */}
+                    {p.product && (
+                      <div className="bg-[#F7FAFC] p-4 rounded-2xl space-y-2 border border-[#D8E5EB]">
+                        <h4 className="font-bold text-[#00414F] flex items-center gap-1.5">
+                          <Package className="w-4 h-4 text-[#008BA9]" />
+                          <span>Produk Pertama yang Diajukan</span>
+                        </h4>
+                        <p>
+                          <strong>Nama Produk:</strong> {p.product.name}
+                        </p>
+                        <p>
+                          <strong>Harga:</strong> {formatRupiah(p.product.priceAmount)}
+                        </p>
+                        <p>
+                          <strong>Deskripsi Produk:</strong> {p.product.description}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Aksi Moderasi */}
+                    {selectedSubmission.status === "pending" ||
+                    selectedSubmission.status === "needs_revision" ? (
+                      <div className="pt-4 border-t border-[#D8E5EB] space-y-4">
+                        <h4 className="font-bold text-[#00414F]">
+                          Keputusan Verifikasi Admin:
+                        </h4>
+
+                        {/* Tombol Setujui */}
+                        <div className="p-3 bg-[#E6F7FA] rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                          <div className="text-xs text-[#00414F]">
+                            <strong>Setujui & Terbitkan:</strong> UMKM dan produk akan langsung tayang di katalog publik.
+                          </div>
+                          <button
+                            type="button"
+                            disabled={isProcessing}
+                            onClick={() => handleApprove(selectedSubmission.id)}
+                            className="px-5 py-2.5 bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold rounded-xl shadow-xs shrink-0 disabled:opacity-50 w-full sm:w-auto text-center"
+                          >
+                            Setujui Sekarang
+                          </button>
                         </div>
-                        <button
-                          type="button"
-                          disabled={isProcessing}
-                          onClick={() => handleApprove(selectedSubmission.id)}
-                          className="px-5 py-2.5 bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold rounded-xl shadow-xs shrink-0 disabled:opacity-50"
-                        >
-                          Setujui Sekarang
-                        </button>
-                      </div>
 
-                      {/* Minta Perbaikan */}
-                      <div className="space-y-2 p-3 bg-blue-50 rounded-2xl border border-blue-200">
-                        <label className="block text-xs font-bold text-blue-950">
-                          Minta Perbaikan kepada Pemilik (Catatan Wajib):
-                        </label>
-                        <input
-                          type="text"
-                          value={revisionNote}
-                          onChange={(e) => setRevisionNote(e.target.value)}
-                          placeholder="contoh: Mohon perjelas deskripsi bahan dan foto produk..."
-                          className="w-full bg-white border border-blue-300 rounded-xl p-2.5 text-xs text-[#0F242A]"
-                        />
-                        <button
-                          type="button"
-                          disabled={isProcessing}
-                          onClick={() => handleRequestRevision(selectedSubmission.id)}
-                          className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl disabled:opacity-50"
-                        >
-                          Kirim Catatan Perbaikan
-                        </button>
-                      </div>
+                        {/* Minta Perbaikan */}
+                        <div className="space-y-2 p-3 bg-blue-50 rounded-2xl border border-blue-200">
+                          <label className="block text-xs font-bold text-blue-950">
+                            Minta Perbaikan kepada Pemilik (Catatan Wajib):
+                          </label>
+                          <input
+                            type="text"
+                            value={revisionNote}
+                            onChange={(e) => setRevisionNote(e.target.value)}
+                            placeholder="contoh: Mohon perjelas deskripsi bahan dan foto produk..."
+                            className="w-full bg-white border border-blue-300 rounded-xl p-2.5 text-xs text-[#0F242A]"
+                          />
+                          <button
+                            type="button"
+                            disabled={isProcessing}
+                            onClick={() => handleRequestRevision(selectedSubmission.id)}
+                            className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl disabled:opacity-50"
+                          >
+                            Kirim Catatan Perbaikan
+                          </button>
+                        </div>
 
-                      {/* Tolak Pengajuan */}
-                      <div className="space-y-2 p-3 bg-red-50 rounded-2xl border border-red-200">
-                        <label className="block text-xs font-bold text-red-950">
-                          Tolak Pengajuan (Alasan Wajib):
-                        </label>
-                        <input
-                          type="text"
-                          value={rejectReason}
-                          onChange={(e) => setRejectReason(e.target.value)}
-                          placeholder="contoh: Bukan merupakan warga atau unit usaha di wilayah desa..."
-                          className="w-full bg-white border border-red-300 rounded-xl p-2.5 text-xs text-[#0F242A]"
-                        />
-                        <button
-                          type="button"
-                          disabled={isProcessing}
-                          onClick={() => handleReject(selectedSubmission.id)}
-                          className="px-4 py-2 bg-red-700 hover:bg-red-800 text-white text-xs font-bold rounded-xl disabled:opacity-50"
-                        >
-                          Tolak Pengajuan
-                        </button>
+                        {/* Tolak Pengajuan */}
+                        <div className="space-y-2 p-3 bg-red-50 rounded-2xl border border-red-200">
+                          <label className="block text-xs font-bold text-red-950">
+                            Tolak Pengajuan (Alasan Wajib):
+                          </label>
+                          <input
+                            type="text"
+                            value={rejectReason}
+                            onChange={(e) => setRejectReason(e.target.value)}
+                            placeholder="contoh: Bukan merupakan warga atau unit usaha di wilayah desa..."
+                            className="w-full bg-white border border-red-300 rounded-xl p-2.5 text-xs text-[#0F242A]"
+                          />
+                          <button
+                            type="button"
+                            disabled={isProcessing}
+                            onClick={() => handleReject(selectedSubmission.id)}
+                            className="px-4 py-2 bg-red-700 hover:bg-red-800 text-white text-xs font-bold rounded-xl disabled:opacity-50"
+                          >
+                            Tolak Pengajuan
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  ) : (
-                    <div className="p-3 bg-gray-100 rounded-xl text-xs text-gray-700 font-medium">
-                      Status pengajuan ini sudah final: <strong>{selectedSubmission.status.toUpperCase()}</strong>.
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
+                    ) : (
+                      <div className="p-3 bg-gray-100 rounded-xl text-xs text-gray-700 font-medium">
+                        Status pengajuan ini sudah final: <strong>{selectedSubmission.status.toUpperCase()}</strong>.
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
           </div>
         </div>
       )}

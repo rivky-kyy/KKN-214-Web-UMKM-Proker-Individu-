@@ -308,113 +308,116 @@ export function OwnerDashboardClient({
 
       {/* Modal Tambah Produk Baru */}
       {showAddModal && umkm && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-[#D8E5EB] max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#D8E5EB] pb-3">
-              <h3 className="text-lg font-bold text-[#00414F]">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 flex items-center justify-center">
+          <div className="relative bg-white rounded-3xl border border-[#D8E5EB] max-w-lg w-full p-5 sm:p-7 shadow-2xl my-auto max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-[#D8E5EB] pb-3 shrink-0">
+              <h3 className="text-lg sm:text-xl font-bold text-[#00414F]">
                 Tambah Produk Baru
               </h3>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="text-[#53707B] hover:text-[#0F242A] p-1"
+                className="w-8 h-8 rounded-full bg-[#F7FAFC] hover:bg-[#EDF4F7] flex items-center justify-center text-[#53707B] hover:text-[#0F242A] font-bold text-base transition-colors"
+                aria-label="Tutup jendela tambah produk"
               >
                 ✕
               </button>
             </div>
 
             {modalError && (
-              <div className="p-3 bg-red-50 text-red-700 text-xs font-semibold rounded-xl">
+              <div className="p-3 my-2 bg-red-50 text-red-700 text-xs font-semibold rounded-xl shrink-0">
                 {modalError}
               </div>
             )}
 
-            <form onSubmit={handleAddProduct} className="space-y-4">
-              <input type="hidden" name="umkmId" value={umkm.id} />
+            <div className="overflow-y-auto pr-1 sm:pr-2 pt-3 flex-1">
+              <form onSubmit={handleAddProduct} className="space-y-4">
+                <input type="hidden" name="umkmId" value={umkm.id} />
 
-              <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase text-[#0F242A]">
-                  Nama Produk *
-                </label>
-                <input
-                  type="text"
-                  name="name"
-                  required
-                  placeholder="contoh: Keripik Balado Pedas Level 3"
-                  className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
-                />
-              </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                    Nama Produk *
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    required
+                    placeholder="contoh: Keripik Balado Pedas Level 3"
+                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  />
+                </div>
 
-              <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase text-[#0F242A]">
-                  Harga Satuan (Rp) *
-                </label>
-                <input
-                  type="number"
-                  name="priceAmount"
-                  required
-                  defaultValue={15000}
-                  className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
-                />
-              </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                    Harga Satuan (Rp) *
+                  </label>
+                  <input
+                    type="number"
+                    name="priceAmount"
+                    required
+                    defaultValue={15000}
+                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  />
+                </div>
 
-              <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase text-[#0F242A]">
-                  Deskripsi Singkat *
-                </label>
-                <textarea
-                  name="description"
-                  rows={3}
-                  required
-                  placeholder="Jelaskan rasa, bahan baku, atau ukuran kemasan..."
-                  className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
-                />
-              </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                    Deskripsi Singkat *
+                  </label>
+                  <textarea
+                    name="description"
+                    rows={3}
+                    required
+                    placeholder="Jelaskan rasa, bahan baku, atau ukuran kemasan..."
+                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  />
+                </div>
 
-              <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase text-[#0F242A]">
-                  URL Foto Produk (Opsional)
-                </label>
-                <input
-                  type="url"
-                  name="imageUrl"
-                  placeholder="https://..."
-                  className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
-                />
-              </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                    URL Foto Produk (Opsional)
+                  </label>
+                  <input
+                    type="url"
+                    name="imageUrl"
+                    placeholder="https://..."
+                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  />
+                </div>
 
-              <div className="space-y-1">
-                <label className="block text-xs font-bold uppercase text-[#0F242A]">
-                  Status Ketersediaan Awal
-                </label>
-                <select
-                  name="availability"
-                  defaultValue="available"
-                  className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
-                >
-                  <option value="available">Tersedia</option>
-                  <option value="unavailable">Habis</option>
-                  <option value="preorder">Pre-Order</option>
-                </select>
-              </div>
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                    Status Ketersediaan Awal
+                  </label>
+                  <select
+                    name="availability"
+                    defaultValue="available"
+                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  >
+                    <option value="available">Tersedia</option>
+                    <option value="unavailable">Habis</option>
+                    <option value="preorder">Pre-Order</option>
+                  </select>
+                </div>
 
-              <div className="pt-4 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="py-2.5 px-4 rounded-xl border border-[#D8E5EB] text-xs font-bold text-[#0F242A] hover:bg-[#EDF4F7]"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50"
-                >
-                  {isSubmitting ? "Menyimpan..." : "Simpan Produk"}
-                </button>
-              </div>
-            </form>
+                <div className="pt-4 border-t border-[#D8E5EB] flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowAddModal(false)}
+                    className="py-2.5 px-4 rounded-xl border border-[#D8E5EB] text-xs font-bold text-[#0F242A] hover:bg-[#EDF4F7]"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50"
+                  >
+                    {isSubmitting ? "Menyimpan..." : "Simpan Produk"}
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}

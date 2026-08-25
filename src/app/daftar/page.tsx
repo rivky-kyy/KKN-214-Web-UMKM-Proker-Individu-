@@ -3,7 +3,7 @@ import { Footer } from "@/components/public/Footer";
 import { MobileBottomNav } from "@/components/public/MobileBottomNav";
 import { RegistrationWizard } from "@/components/forms/RegistrationWizard";
 import { getActiveCategories } from "@/domain/categories/queries";
-import { getActiveHamlets } from "@/domain/umkm/queries";
+import { OFFICIAL_HAMLET_NAMES } from "@/domain/umkm/hamlets";
 import { PlusCircle } from "lucide-react";
 
 export const metadata = {
@@ -13,23 +13,8 @@ export const metadata = {
 };
 
 export default async function DaftarPage() {
-  const [categories, hamlets] = await Promise.all([
-    getActiveCategories(),
-    getActiveHamlets(),
-  ]);
-
-  const hamletOptions =
-    hamlets.length > 0
-      ? hamlets
-      : [
-          "Kaligondang",
-          "Gandri",
-          "Jogahan",
-          "Jatikontal",
-          "Kaliawen",
-          "Temon",
-          "Kaliwangan",
-        ];
+  const categories = await getActiveCategories();
+  const hamletOptions = OFFICIAL_HAMLET_NAMES;
 
   return (
     <div className="flex flex-col min-h-screen">

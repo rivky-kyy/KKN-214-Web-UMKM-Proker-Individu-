@@ -28,6 +28,7 @@ import {
   Search,
   ExternalLink,
 } from "lucide-react";
+import { getHamletLabel } from "@/domain/umkm/hamlets";
 
 interface AdminDashboardClientProps {
   admin: {
@@ -508,7 +509,7 @@ export function AdminDashboardClient({
                         <span>Lokasi & Kontak Pemesanan</span>
                       </h4>
                       <p>
-                        <strong>Dusun:</strong> <span className="text-[#008BA9] font-bold">{p.location?.hamlet}</span>
+                        <strong>Dusun:</strong> <span className="text-[#008BA9] font-bold">{getHamletLabel(p.location?.hamlet)}</span>
                       </p>
                       <p>
                         <strong>Alamat:</strong> {p.location?.addressLine}

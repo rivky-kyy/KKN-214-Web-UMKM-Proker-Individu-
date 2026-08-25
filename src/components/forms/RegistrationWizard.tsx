@@ -19,6 +19,7 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
+import { getHamletLabel } from "@/domain/umkm/hamlets";
 
 interface Category {
   id: string;
@@ -470,7 +471,7 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                   >
                     {hamlets.map((h) => (
                       <option key={h} value={h}>
-                        {h}
+                        {getHamletLabel(h)}
                       </option>
                     ))}
                   </select>

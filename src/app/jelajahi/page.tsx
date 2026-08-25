@@ -5,6 +5,7 @@ import { UmkmCard } from "@/components/public/UmkmCard";
 import { CategoryChips } from "@/components/public/CategoryChips";
 import { getPublicUmkmList, getActiveHamlets } from "@/domain/umkm/queries";
 import { getActiveCategories } from "@/domain/categories/queries";
+import { getHamletLabel } from "@/domain/umkm/hamlets";
 import { Search, MapPin, SlidersHorizontal, RotateCcw, AlertCircle } from "lucide-react";
 import Link from "next/link";
 
@@ -86,7 +87,7 @@ export default async function JelajahiPage({ searchParams }: JelajahiPageProps) 
                 <option value="">Semua Dusun</option>
                 {hamlets.map((h) => (
                   <option key={h} value={h}>
-                    {h}
+                    {getHamletLabel(h)}
                   </option>
                 ))}
               </select>

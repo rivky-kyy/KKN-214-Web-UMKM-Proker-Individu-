@@ -6,6 +6,7 @@ import { Footer } from "@/components/public/Footer";
 import { MobileBottomNav } from "@/components/public/MobileBottomNav";
 import { ProductCard } from "@/components/public/ProductCard";
 import { getPublicUmkmBySlug } from "@/domain/umkm/queries";
+import { getHamletLabel } from "@/domain/umkm/hamlets";
 import { buildWhatsAppLink, formatDateIndo, formatPhoneNumber } from "@/lib/utils/format";
 import {
   BadgeCheck,
@@ -244,8 +245,8 @@ export default async function UmkmDetailPage({ params }: UmkmDetailPageProps) {
                           : `Wilayah ${data.location.hamlet || data.location.village}`}
                       </p>
                       {data.location.hamlet && (
-                        <span className="inline-block text-xs font-semibold bg-teal-light text-teal-dark px-2 py-0.5 rounded-md mt-1">
-                          {data.location.hamlet}, {data.location.village}
+                        <span className="inline-block text-xs font-semibold bg-teal-light text-teal-dark px-2.5 py-1 rounded-md mt-1">
+                          {getHamletLabel(data.location.hamlet)}
                         </span>
                       )}
                     </div>

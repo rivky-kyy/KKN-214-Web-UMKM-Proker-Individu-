@@ -8,6 +8,12 @@ import {
   rejectSubmissionAction,
   toggleUmkmStatusAction,
 } from "@/domain/moderation/admin-actions";
+import {
+  createStaffAdminAction,
+  toggleStaffStatusAction,
+  resetStaffPasswordAction,
+  AdminStaffItem,
+} from "@/domain/admin-management/actions";
 import { logoutAction } from "@/lib/auth/actions";
 import Link from "next/link";
 import {
@@ -17,6 +23,7 @@ import {
   AlertCircle,
   XCircle,
   Eye,
+  EyeOff,
   LogOut,
   Store,
   FileText,
@@ -27,6 +34,13 @@ import {
   History,
   Search,
   ExternalLink,
+  Users,
+  UserPlus,
+  KeyRound,
+  UserCheck,
+  UserX,
+  Mail,
+  Sparkles,
 } from "lucide-react";
 import { getHamletLabel } from "@/domain/umkm/hamlets";
 
@@ -39,6 +53,7 @@ interface AdminDashboardClientProps {
   submissions: any[];
   umkmList: any[];
   auditLogs: any[];
+  staffList?: AdminStaffItem[];
 }
 
 export function AdminDashboardClient({
@@ -46,14 +61,23 @@ export function AdminDashboardClient({
   submissions,
   umkmList,
   auditLogs,
+  staffList = [],
 }: AdminDashboardClientProps) {
-  const [activeTab, setActiveTab] = useState<"submissions" | "umkm" | "audit">("submissions");
+  const [activeTab, setActiveTab] = useState<"submissions" | "umkm" | "staff" | "audit">("submissions");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [selectedSubmission, setSelectedSubmission] = useState<any | null>(null);
   const [revisionNote, setRevisionNote] = useState("");
   const [rejectReason, setRejectReason] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [actionError, setActionError] = useState("");
+
+  // State untuk Pengelolaan Petugas Desa
+  const [showAddStaffModal, setShowAddStaffModal] = useState(false);
+  const [showAddStaffPassword, setShowAddStaffPassword] = useState(false);
+  const [staffError, setStaffError] = useState("");
+  const [selectedStaffForPassword, setSelectedStaffForPassword] = useState<AdminStaffItem | null>(null);
+  const [newStaffPassword, setNewStaffPassword] = useState("");
+  const [showResetPassword, setShowResetPassword] = useState(false);
 
   // Filtered Submissions
   const filteredSubmissions = submissions.filter((s) => {
@@ -118,28 +142,97 @@ export function AdminDashboardClient({
     const promptMsg =
       targetStatus === "suspended"
         ? "Tangguhkan UMKM ini? Halaman etalase akan langsung hilang dari katalog publik."
-        : "Aktifkan kembali UMKM ini?";
-    if (!confirm(promptMsg)) return;
+        : "Aktifkan kembali UMKM ini? Halaman etalase akan kembali tayang di katalog publik.";
 
-    await toggleUmkmStatusAction(umkmId, targetStatus);
+    const reason = prompt(promptMsg + "\nMasukkan alasan status (wajib):");
+    if (!reason || !reason.trim()) {
+      alert("Alasan perubahan status wajib diisi.");
+      return;
+    }
+
+    setIsProcessing(true);
+    const res = await toggleUmkmStatusAction(umkmId, targetStatus as "active" | "suspended");
+    setIsProcessing(false);
+    if (res?.error) {
+      alert(res.error);
+    }
+  };
+
+  // Handler Tambah Petugas Admin Baru
+  const handleCreateStaff = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setStaffError("");
+    setIsProcessing(true);
+
+    const formData = new FormData(e.currentTarget);
+    const res = await createStaffAdminAction(formData);
+    setIsProcessing(false);
+
+    if (res?.error) {
+      setStaffError(res.error);
+    } else {
+      setShowAddStaffModal(false);
+      alert("Akun petugas admin desa baru berhasil ditambahkan!");
+    }
+  };
+
+  // Handler Nonaktifkan / Aktifkan Staf
+  const handleToggleStaffStatus = async (staff: AdminStaffItem) => {
+    const nextStatus = staff.status === "active" ? "suspended" : "active";
+    const confirmMsg =
+      nextStatus === "suspended"
+        ? `Nonaktifkan akun ${staff.fullName}? Petugas ini tidak akan bisa login lagi ke panel admin.`
+        : `Aktifkan kembali akun ${staff.fullName}?`;
+
+    if (!confirm(confirmMsg)) return;
+
+    setIsProcessing(true);
+    const res = await toggleStaffStatusAction(staff.id, nextStatus);
+    setIsProcessing(false);
+
+    if (res?.error) {
+      alert(res.error);
+    }
+  };
+
+  // Handler Reset Password Staf
+  const handleResetStaffPassword = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!selectedStaffForPassword) return;
+    if (!newStaffPassword || newStaffPassword.length < 8) {
+      alert("Kata sandi baru minimal 8 karakter.");
+      return;
+    }
+
+    setIsProcessing(true);
+    const res = await resetStaffPasswordAction(selectedStaffForPassword.id, newStaffPassword);
+    setIsProcessing(false);
+
+    if (res?.error) {
+      alert(res.error);
+    } else {
+      setSelectedStaffForPassword(null);
+      setNewStaffPassword("");
+      alert("Kata sandi petugas berhasil diubah!");
+    }
   };
 
   return (
-    <div className="min-h-screen bg-[#FBF7EE] pb-24">
-      {/* Top Header Dashboard Admin */}
-      <header className="bg-white border-b border-[#D8E5EB] sticky top-0 z-30">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 flex items-center justify-between">
+    <div className="min-h-screen bg-[#F7FAFC] flex flex-col">
+      {/* Top Navbar Admin */}
+      <header className="bg-white border-b border-[#D8E5EB] sticky top-0 z-40">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#00414F] flex items-center justify-center text-white">
-              <ShieldCheck className="w-5 h-5 text-[#E6F7FA]" />
+            <div className="w-10 h-10 rounded-2xl bg-[#008BA9] text-white flex items-center justify-center shadow-xs">
+              <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <span className="block text-base sm:text-lg font-bold text-[#00414F] leading-tight">
+              <h1 className="text-base sm:text-lg font-extrabold text-[#00414F] leading-tight">
                 Panel Moderasi Admin Desa
-              </span>
-              <span className="block text-xs text-[#53707B]">
-                Petugas: {admin.fullName} ({admin.role.toUpperCase()})
-              </span>
+              </h1>
+              <p className="text-xs text-[#53707B]">
+                Petugas: <strong>{admin.fullName}</strong> ({admin.role.toUpperCase()})
+              </p>
             </div>
           </div>
 
@@ -147,7 +240,7 @@ export function AdminDashboardClient({
             <Link
               href="/"
               target="_blank"
-              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-[#008BA9] bg-[#E6F7FA] hover:bg-[#D8E5EB] px-3.5 py-2 rounded-xl transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-[#008BA9] hover:underline"
             >
               <span>Lihat Website</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -156,10 +249,10 @@ export function AdminDashboardClient({
             <form action={logoutAction}>
               <button
                 type="submit"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-red-700 hover:bg-red-50 px-3 py-2 rounded-xl transition-colors"
+                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition-colors"
               >
                 <LogOut className="w-4 h-4" />
-                <span className="hidden sm:inline">Keluar</span>
+                <span>Keluar</span>
               </button>
             </form>
           </div>
@@ -167,14 +260,14 @@ export function AdminDashboardClient({
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-        {/* Metric Cards Summary */}
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <main className="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full space-y-6">
+        {/* KPI Cards / Ringkasan Cepat */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="bg-white p-5 rounded-3xl border border-[#D8E5EB] shadow-xs space-y-1">
             <span className="text-xs font-bold uppercase text-[#53707B]">Menunggu Review</span>
             <div className="flex items-center justify-between">
-              <span className="text-2xl font-extrabold text-amber-700">{pendingCount}</span>
-              <Clock className="w-5 h-5 text-amber-600" />
+              <span className="text-2xl font-extrabold text-[#D08E0D]">{pendingCount}</span>
+              <Clock className="w-5 h-5 text-[#D08E0D]" />
             </div>
             <p className="text-[11px] text-[#53707B]">Pengajuan baru</p>
           </div>
@@ -182,37 +275,37 @@ export function AdminDashboardClient({
           <div className="bg-white p-5 rounded-3xl border border-[#D8E5EB] shadow-xs space-y-1">
             <span className="text-xs font-bold uppercase text-[#53707B]">Perlu Perbaikan</span>
             <div className="flex items-center justify-between">
-              <span className="text-2xl font-extrabold text-blue-700">{revisionCount}</span>
+              <span className="text-2xl font-extrabold text-blue-600">{revisionCount}</span>
               <AlertCircle className="w-5 h-5 text-blue-600" />
             </div>
-            <p className="text-[11px] text-[#53707B]">Menunggu respon pemilik</p>
+            <p className="text-[11px] text-[#53707B]">Menunggu revisi pemilik</p>
           </div>
 
           <div className="bg-white p-5 rounded-3xl border border-[#D8E5EB] shadow-xs space-y-1">
             <span className="text-xs font-bold uppercase text-[#53707B]">UMKM Aktif Terbit</span>
             <div className="flex items-center justify-between">
-              <span className="text-2xl font-extrabold text-[#008BA9]">{activeUmkmCount}</span>
-              <CheckCircle2 className="w-5 h-5 text-[#008BA9]" />
+              <span className="text-2xl font-extrabold text-[#00BA88]">{activeUmkmCount}</span>
+              <CheckCircle2 className="w-5 h-5 text-[#00BA88]" />
             </div>
-            <p className="text-[11px] text-[#53707B]">Tayang di katalog publik</p>
+            <p className="text-[11px] text-[#53707B]">Tayang di katalog</p>
           </div>
 
           <div className="bg-white p-5 rounded-3xl border border-[#D8E5EB] shadow-xs space-y-1">
-            <span className="text-xs font-bold uppercase text-[#53707B]">Total Pengajuan</span>
+            <span className="text-xs font-bold uppercase text-[#53707B]">Petugas Admin Desa</span>
             <div className="flex items-center justify-between">
-              <span className="text-2xl font-extrabold text-[#00414F]">{submissions.length}</span>
-              <FileText className="w-5 h-5 text-[#00414F]" />
+              <span className="text-2xl font-extrabold text-[#00414F]">{staffList.length}</span>
+              <Users className="w-5 h-5 text-[#00414F]" />
             </div>
-            <p className="text-[11px] text-[#53707B]">Sejak sistem dibuka</p>
+            <p className="text-[11px] text-[#53707B]">Pengelola sistem aktif</p>
           </div>
         </div>
 
         {/* Tab Navigation */}
-        <div className="flex items-center gap-2 border-b border-[#D8E5EB] pb-2">
+        <div className="flex items-center gap-2 border-b border-[#D8E5EB] pb-2 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setActiveTab("submissions")}
-            className={`px-5 py-2.5 rounded-2xl text-sm font-bold transition-all ${
+            className={`px-5 py-2.5 rounded-2xl text-sm font-bold transition-all shrink-0 ${
               activeTab === "submissions"
                 ? "bg-[#00414F] text-white shadow-xs"
                 : "bg-white text-[#53707B] hover:bg-[#EDF4F7]"
@@ -224,7 +317,7 @@ export function AdminDashboardClient({
           <button
             type="button"
             onClick={() => setActiveTab("umkm")}
-            className={`px-5 py-2.5 rounded-2xl text-sm font-bold transition-all ${
+            className={`px-5 py-2.5 rounded-2xl text-sm font-bold transition-all shrink-0 ${
               activeTab === "umkm"
                 ? "bg-[#00414F] text-white shadow-xs"
                 : "bg-white text-[#53707B] hover:bg-[#EDF4F7]"
@@ -235,8 +328,21 @@ export function AdminDashboardClient({
 
           <button
             type="button"
+            onClick={() => setActiveTab("staff")}
+            className={`px-5 py-2.5 rounded-2xl text-sm font-bold transition-all shrink-0 flex items-center gap-1.5 ${
+              activeTab === "staff"
+                ? "bg-[#008BA9] text-white shadow-xs"
+                : "bg-white text-[#53707B] hover:bg-[#EDF4F7]"
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>Kelola Petugas Desa ({staffList.length})</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setActiveTab("audit")}
-            className={`px-5 py-2.5 rounded-2xl text-sm font-bold transition-all ${
+            className={`px-5 py-2.5 rounded-2xl text-sm font-bold transition-all shrink-0 ${
               activeTab === "audit"
                 ? "bg-[#00414F] text-white shadow-xs"
                 : "bg-white text-[#53707B] hover:bg-[#EDF4F7]"
@@ -259,80 +365,75 @@ export function AdminDashboardClient({
                 <span className="text-xs text-[#53707B] mr-1 font-semibold">Filter:</span>
                 {[
                   { key: "all", label: "Semua" },
-                  { key: "pending", label: "Menunggu" },
+                  { key: "pending", label: "Menunggu Review" },
                   { key: "needs_revision", label: "Perlu Revisi" },
                   { key: "approved", label: "Disetujui" },
                   { key: "rejected", label: "Ditolak" },
-                ].map((st) => (
+                ].map((f) => (
                   <button
-                    key={st.key}
+                    key={f.key}
                     type="button"
-                    onClick={() => setFilterStatus(st.key)}
-                    className={`text-xs px-3 py-1.5 rounded-xl font-bold transition-colors ${
-                      filterStatus === st.key
+                    onClick={() => setFilterStatus(f.key)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
+                      filterStatus === f.key
                         ? "bg-[#008BA9] text-white"
-                        : "bg-[#FBF7EE] text-[#53707B] hover:bg-[#EDF4F7]"
+                        : "bg-[#F7FAFC] text-[#53707B] hover:bg-[#EDF4F7]"
                     }`}
                   >
-                    {st.label}
+                    {f.label}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* List / Table Submissions */}
+            {/* List Submissions */}
             {filteredSubmissions.length > 0 ? (
               <div className="space-y-3">
                 {filteredSubmissions.map((sub) => {
-                  let parsedPayload: any = {};
+                  let payload: any = {};
                   try {
-                    parsedPayload = JSON.parse(sub.payloadSnapshot);
+                    payload = JSON.parse(sub.payloadSnapshot);
                   } catch {}
 
-                  const statusBadges: Record<string, any> = {
-                    pending: { label: "Menunggu Verifikasi", bg: "bg-amber-100 text-amber-900" },
-                    needs_revision: { label: "Perlu Perbaikan", bg: "bg-blue-100 text-blue-900" },
-                    approved: { label: "Disetujui / Aktif", bg: "bg-[#E6F7FA] text-[#008BA9]" },
-                    rejected: { label: "Ditolak", bg: "bg-red-100 text-red-900" },
+                  const statusConfig: Record<string, { label: string; bg: string; text: string }> = {
+                    pending: { label: "Menunggu Verifikasi", bg: "bg-amber-50 border-amber-200", text: "text-amber-800" },
+                    needs_revision: { label: "Perlu Perbaikan", bg: "bg-blue-50 border-blue-200", text: "text-blue-800" },
+                    approved: { label: "Disetujui", bg: "bg-[#E6F7FA] border-[#008BA9]/30", text: "text-[#00414F]" },
+                    rejected: { label: "Ditolak", bg: "bg-red-50 border-red-200", text: "text-red-800" },
                   };
 
-                  const badge = statusBadges[sub.status] || {
-                    label: sub.status,
-                    bg: "bg-gray-100 text-gray-800",
-                  };
+                  const currentSt = statusConfig[sub.status] || statusConfig.pending;
 
                   return (
                     <div
                       key={sub.id}
-                      className="p-4 sm:p-5 rounded-2xl border border-[#D8E5EB] bg-[#FBF7EE] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      className="p-5 rounded-2xl border border-[#D8E5EB] hover:border-[#008BA9] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                     >
-                      <div className="space-y-1">
+                      <div className="space-y-1.5">
                         <div className="flex items-center gap-2">
-                          <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${badge.bg}`}>
-                            {badge.label}
+                          <span
+                            className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${currentSt.bg} ${currentSt.text}`}
+                          >
+                            {currentSt.label}
                           </span>
-                          <span className="text-xs text-[#53707B]">
-                            ID: <strong className="font-mono">{sub.id}</strong>
-                          </span>
-                          <span className="text-xs text-[#53707B]">
-                            • {formatDateIndo(sub.createdAt)}
-                          </span>
+                          <span className="text-xs text-[#53707B]">ID: {sub.id}</span>
+                          <span className="text-xs text-[#53707B]">• {formatDateIndo(sub.submittedAt)}</span>
                         </div>
 
                         <h3 className="text-base font-bold text-[#0F242A]">
-                          {parsedPayload.umkm?.name || "Nama Usaha Baru"}
+                          {payload.umkm?.name || "Nama Usaha Tidak Terbaca"}
                         </h3>
 
                         <p className="text-xs text-[#53707B]">
-                          Pemohon: <strong>{parsedPayload.owner?.fullName || sub.submitterName}</strong> • HP: {parsedPayload.contact?.whatsapp || sub.submitterPhone} • Dusun: {parsedPayload.location?.hamlet || "-"}
+                          Pemohon: <strong>{payload.owner?.fullName}</strong> • HP: {payload.owner?.phone} • Dusun: {payload.location?.hamlet}
                         </p>
                       </div>
 
-                      <div className="shrink-0">
+                      <div className="flex items-center gap-2 shrink-0">
                         <button
                           type="button"
                           onClick={() => setSelectedSubmission(sub)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 bg-white hover:bg-[#008BA9] text-[#00414F] hover:text-white border border-[#D8E5EB] rounded-xl text-xs font-bold transition-all shadow-xs"
+                          className="px-4 py-2 bg-[#F7FAFC] hover:bg-[#008BA9] hover:text-white text-[#0F242A] text-xs font-bold rounded-xl border border-[#D8E5EB] transition-colors flex items-center gap-1.5"
                         >
                           <Eye className="w-4 h-4" />
                           <span>Periksa Detail</span>
@@ -343,65 +444,70 @@ export function AdminDashboardClient({
                 })}
               </div>
             ) : (
-              <div className="p-8 text-center text-sm text-[#53707B]">
-                Tidak ada pengajuan yang sesuai dengan filter.
+              <div className="py-12 text-center text-[#53707B] space-y-2">
+                <Store className="w-10 h-10 mx-auto text-[#D8E5EB]" />
+                <p className="text-sm font-medium">Tidak ada pengajuan pada filter ini.</p>
               </div>
             )}
           </section>
         )}
 
-        {/* TAB 2: SEMUA UMKM */}
+        {/* TAB 2: DAFTAR SEMUA UMKM */}
         {activeTab === "umkm" && (
           <section className="bg-white rounded-3xl border border-[#D8E5EB] shadow-xs p-6 space-y-6">
-            <h2 className="text-lg font-bold text-[#00414F] border-b border-[#D8E5EB] pb-4">
-              Manajemen Seluruh Profil UMKM ({umkmList.length})
-            </h2>
+            <div className="flex items-center justify-between border-b border-[#D8E5EB] pb-4">
+              <h2 className="text-lg font-bold text-[#00414F]">
+                Daftar Seluruh UMKM Terdaftar ({umkmList.length})
+              </h2>
+            </div>
 
-            <div className="space-y-3">
-              {umkmList.map((u) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {umkmList.map((item) => (
                 <div
-                  key={u.id}
-                  className="p-4 rounded-2xl border border-[#D8E5EB] bg-[#FBF7EE] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  key={item.id}
+                  className="p-5 rounded-2xl border border-[#D8E5EB] space-y-3 flex flex-col justify-between"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
                       <span
-                        className={`px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                          u.status === "active"
-                            ? "bg-[#E6F7FA] text-[#008BA9]"
-                            : "bg-red-100 text-red-900"
+                        className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold ${
+                          item.status === "active"
+                            ? "bg-[#E6F7FA] text-[#00414F]"
+                            : "bg-red-50 text-red-700"
                         }`}
                       >
-                        {u.status === "active" ? "Aktif / Terbit" : "Ditangguhkan"}
+                        {item.status === "active" ? "AKTIF / TAYANG" : "DITANGGUHKAN"}
                       </span>
                       <span className="text-xs text-[#53707B]">
-                        Kategori: {u.categoryName || "Umum"}
+                        Terdaftar: {formatDateIndo(item.createdAt)}
                       </span>
                     </div>
 
-                    <h3 className="text-base font-bold text-[#0F242A] flex items-center gap-2">
-                      <span>{u.name}</span>
-                      <Link
-                        href={`/umkm/${u.slug}`}
-                        target="_blank"
-                        className="text-[#008BA9] hover:underline"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5 inline" />
-                      </Link>
-                    </h3>
+                    <h3 className="text-base font-bold text-[#0F242A]">{item.name}</h3>
+                    <p className="text-xs text-[#53707B] line-clamp-2">{item.summary}</p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="pt-3 border-t border-[#D8E5EB] flex items-center justify-between gap-2">
+                    <Link
+                      href={`/umkm/${item.slug}`}
+                      target="_blank"
+                      className="text-xs font-bold text-[#008BA9] hover:underline flex items-center gap-1"
+                    >
+                      <span>Lihat Etalase Publik</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </Link>
+
                     <button
                       type="button"
-                      onClick={() => handleToggleSuspend(u.id, u.status)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
-                        u.status === "active"
-                          ? "bg-red-100 hover:bg-red-200 text-red-700"
-                          : "bg-green-100 hover:bg-green-200 text-green-800"
+                      disabled={isProcessing}
+                      onClick={() => handleToggleSuspend(item.id, item.status)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 ${
+                        item.status === "active"
+                          ? "bg-red-50 hover:bg-red-100 text-red-700"
+                          : "bg-[#E6F7FA] hover:bg-[#008BA9] hover:text-white text-[#00414F]"
                       }`}
                     >
-                      {u.status === "active" ? "Tangguhkan" : "Aktifkan"}
+                      {item.status === "active" ? "Tangguhkan" : "Aktifkan Kembali"}
                     </button>
                   </div>
                 </div>
@@ -410,23 +516,140 @@ export function AdminDashboardClient({
           </section>
         )}
 
-        {/* TAB 3: AUDIT TRAIL LOGS */}
-        {activeTab === "audit" && (
+        {/* TAB 3: KELOLA PETUGAS DESA */}
+        {activeTab === "staff" && (
           <section className="bg-white rounded-3xl border border-[#D8E5EB] shadow-xs p-6 space-y-6">
-            <h2 className="text-lg font-bold text-[#00414F] border-b border-[#D8E5EB] pb-4">
-              Audit Trail Log Aktivitas Admin (Append-Only)
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D8E5EB] pb-4">
+              <div>
+                <h2 className="text-lg font-bold text-[#00414F]">
+                  Daftar Petugas & Pengelola Admin Desa
+                </h2>
+                <p className="text-xs text-[#53707B]">
+                  Kelola staf perangkat desa yang berhak memoderasi dan memverifikasi pendaftaran UMKM.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowAddStaffModal(true)}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold rounded-xl shadow-xs transition-colors"
+              >
+                <UserPlus className="w-4 h-4" />
+                <span>+ Tambah Petugas Desa Baru</span>
+              </button>
+            </div>
+
+            {/* List Petugas Admin */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {staffList.map((staff) => {
+                const isSuper = staff.role === "superadmin";
+                const isActive = staff.status === "active";
+
+                return (
+                  <div
+                    key={staff.id}
+                    className="p-5 rounded-2xl border border-[#D8E5EB] bg-[#F7FAFC] space-y-4 flex flex-col justify-between"
+                  >
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
+                            isSuper
+                              ? "bg-[#FEF7E6] text-[#946200] border border-[#D08E0D]/30"
+                              : "bg-[#E6F7FA] text-[#006A82] border border-[#008BA9]/30"
+                          }`}
+                        >
+                          {isSuper ? "⭐ Superadmin Desa" : "🏛️ Admin Petugas Desa"}
+                        </span>
+
+                        <span
+                          className={`inline-flex items-center gap-1 text-[11px] font-bold ${
+                            isActive ? "text-[#00BA88]" : "text-red-600"
+                          }`}
+                        >
+                          {isActive ? (
+                            <>
+                              <UserCheck className="w-3.5 h-3.5" />
+                              <span>Aktif</span>
+                            </>
+                          ) : (
+                            <>
+                              <UserX className="w-3.5 h-3.5" />
+                              <span>Dinonaktifkan</span>
+                            </>
+                          )}
+                        </span>
+                      </div>
+
+                      <h3 className="text-base font-bold text-[#0F242A]">{staff.fullName}</h3>
+
+                      <div className="space-y-1 text-xs text-[#53707B]">
+                        {staff.email && (
+                          <p className="flex items-center gap-1.5 truncate">
+                            <Mail className="w-3.5 h-3.5 text-[#008BA9] shrink-0" />
+                            <span>{staff.email}</span>
+                          </p>
+                        )}
+                        {staff.phone && (
+                          <p className="flex items-center gap-1.5">
+                            <Phone className="w-3.5 h-3.5 text-[#D08E0D] shrink-0" />
+                            <span>{staff.phone}</span>
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Action Buttons */}
+                    <div className="pt-3 border-t border-[#D8E5EB] flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedStaffForPassword(staff);
+                          setNewStaffPassword("");
+                        }}
+                        className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#EDF4F7] text-[#00414F] text-xs font-bold border border-[#D8E5EB] transition-colors flex items-center gap-1"
+                      >
+                        <KeyRound className="w-3.5 h-3.5 text-[#008BA9]" />
+                        <span>Ganti Sandi</span>
+                      </button>
+
+                      {staff.id !== admin.userId && (
+                        <button
+                          type="button"
+                          disabled={isProcessing}
+                          onClick={() => handleToggleStaffStatus(staff)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 ${
+                            isActive
+                              ? "bg-red-50 hover:bg-red-100 text-red-700"
+                              : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
+                          }`}
+                        >
+                          {isActive ? "Nonaktifkan" : "Aktifkan"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* TAB 4: AUDIT TRAIL LOGS */}
+        {activeTab === "audit" && (
+          <section className="bg-white rounded-3xl border border-[#D8E5EB] shadow-xs p-6 space-y-4">
+            <h2 className="text-lg font-bold text-[#00414F] border-b border-[#D8E5EB] pb-3">
+              Catatan Log Audit Moderasi Desa ({auditLogs.length})
             </h2>
 
-            <div className="space-y-2">
+            <div className="space-y-2.5 max-h-[500px] overflow-y-auto pr-2">
               {auditLogs.map((log) => (
                 <div
                   key={log.id}
-                  className="p-3.5 rounded-xl border border-[#D8E5EB] bg-[#FBF7EE] text-xs space-y-1"
+                  className="p-3.5 rounded-xl bg-[#F7FAFC] border border-[#D8E5EB] text-xs space-y-1 text-[#0F242A]"
                 >
                   <div className="flex items-center justify-between text-[#53707B]">
-                    <span className="font-bold text-[#0F242A]">
-                      {log.actorName || "Admin"} ({log.actorRole})
-                    </span>
+                    <span>Petugas ID: <strong>{log.actorUserId}</strong> ({log.actorRole})</span>
                     <span>{formatDateIndo(log.createdAt)}</span>
                   </div>
                   <p className="font-semibold text-[#008BA9]">
@@ -442,11 +665,11 @@ export function AdminDashboardClient({
         )}
       </main>
 
-      {/* Modal Pemeriksaan Detail Pengajuan */}
+      {/* MODAL 1: Pemeriksaan Detail Pengajuan UMKM */}
       {selectedSubmission && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 flex items-center justify-center">
           <div className="relative bg-white rounded-3xl border border-[#D8E5EB] max-w-2xl w-full p-5 sm:p-7 shadow-2xl my-auto max-h-[90vh] flex flex-col">
-            {/* Header Modal (Fixed di atas) */}
+            {/* Header Modal */}
             <div className="flex items-center justify-between border-b border-[#D8E5EB] pb-3 shrink-0">
               <div>
                 <span className="text-xs font-bold uppercase text-[#53707B]">
@@ -614,6 +837,189 @@ export function AdminDashboardClient({
                 );
               })()}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 2: Tambah Petugas Admin Desa Baru */}
+      {showAddStaffModal && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 flex items-center justify-center">
+          <div className="relative bg-white rounded-3xl border border-[#D8E5EB] max-w-md w-full p-6 sm:p-8 shadow-2xl my-auto space-y-5">
+            <div className="flex items-center justify-between border-b border-[#D8E5EB] pb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-[#E6F7FA] text-[#008BA9] flex items-center justify-center">
+                  <UserPlus className="w-4 h-4" />
+                </div>
+                <h3 className="text-lg font-bold text-[#00414F]">
+                  Tambah Petugas Admin
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddStaffModal(false)}
+                className="w-8 h-8 rounded-full bg-[#F7FAFC] hover:bg-[#EDF4F7] flex items-center justify-center text-[#53707B] hover:text-[#0F242A] font-bold text-base transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+
+            {staffError && (
+              <div className="p-3 bg-red-50 text-red-700 text-xs font-semibold rounded-xl">
+                {staffError}
+              </div>
+            )}
+
+            <form onSubmit={handleCreateStaff} className="space-y-3.5">
+              <div className="space-y-1">
+                <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                  Nama Lengkap Petugas *
+                </label>
+                <input
+                  type="text"
+                  name="fullName"
+                  required
+                  placeholder="contoh: Ibu Ratna Dewi"
+                  className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-2.5 text-xs text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                  Email Login Petugas *
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  required
+                  placeholder="contoh: ratna@temonwetan.desa.id"
+                  className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-2.5 text-xs text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                  Nomor Telepon / WhatsApp
+                </label>
+                <input
+                  type="text"
+                  name="phone"
+                  placeholder="contoh: 081234567890"
+                  className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-2.5 text-xs text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1">
+                <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                  Kata Sandi Awal (Min. 8 Karakter) *
+                </label>
+                <div className="relative">
+                  <input
+                    type={showAddStaffPassword ? "text" : "password"}
+                    name="password"
+                    required
+                    minLength={8}
+                    placeholder="••••••••"
+                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl pl-3 pr-10 py-2.5 text-xs text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowAddStaffPassword(!showAddStaffPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#53707B] hover:text-[#008BA9] p-1"
+                  >
+                    {showAddStaffPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[#D8E5EB] flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddStaffModal(false)}
+                  className="py-2.5 px-4 rounded-xl border border-[#D8E5EB] text-xs font-bold text-[#0F242A] hover:bg-[#EDF4F7]"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isProcessing}
+                  className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50"
+                >
+                  {isProcessing ? "Menyimpan..." : "Simpan Petugas"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 3: Reset Kata Sandi Petugas */}
+      {selectedStaffForPassword && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 flex items-center justify-center">
+          <div className="relative bg-white rounded-3xl border border-[#D8E5EB] max-w-md w-full p-6 sm:p-8 shadow-2xl my-auto space-y-5">
+            <div className="flex items-center justify-between border-b border-[#D8E5EB] pb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                  <KeyRound className="w-4 h-4" />
+                </div>
+                <h3 className="text-base font-bold text-[#00414F]">
+                  Ganti Kata Sandi Petugas
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedStaffForPassword(null)}
+                className="w-8 h-8 rounded-full bg-[#F7FAFC] hover:bg-[#EDF4F7] flex items-center justify-center text-[#53707B] hover:text-[#0F242A] font-bold text-base transition-colors"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="p-3 bg-[#F7FAFC] rounded-xl border border-[#D8E5EB] text-xs text-[#0F242A]">
+              Mengubah kata sandi untuk: <strong>{selectedStaffForPassword.fullName}</strong> ({selectedStaffForPassword.email})
+            </div>
+
+            <form onSubmit={handleResetStaffPassword} className="space-y-4">
+              <div className="space-y-1">
+                <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                  Kata Sandi Baru (Min. 8 Karakter) *
+                </label>
+                <div className="relative">
+                  <input
+                    type={showResetPassword ? "text" : "password"}
+                    value={newStaffPassword}
+                    onChange={(e) => setNewStaffPassword(e.target.value)}
+                    required
+                    minLength={8}
+                    placeholder="Masukkan sandi baru..."
+                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl pl-3 pr-10 py-2.5 text-xs text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowResetPassword(!showResetPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#53707B] hover:text-[#008BA9] p-1"
+                  >
+                    {showResetPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-[#D8E5EB] flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedStaffForPassword(null)}
+                  className="py-2.5 px-4 rounded-xl border border-[#D8E5EB] text-xs font-bold text-[#0F242A] hover:bg-[#EDF4F7]"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isProcessing}
+                  className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50"
+                >
+                  {isProcessing ? "Menyimpan..." : "Update Kata Sandi"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

@@ -1,11 +1,12 @@
 import { getSession } from "@/lib/auth/session";
 import { getAdminDashboardData } from "@/domain/moderation/admin-actions";
+import { getAdminStaffList } from "@/domain/admin-management/actions";
 import { AdminDashboardClient } from "@/components/dashboard/AdminDashboardClient";
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Panel Moderasi Admin Desa — Etalase UMKM",
-  description: "Verifikasi pengajuan pendaftaran usaha baru dan audit aktivitas desa.",
+  title: "Panel Moderasi Admin Desa — Etalase UMKM Desa Temon Wetan",
+  description: "Verifikasi pengajuan pendaftaran usaha baru, kelola staf petugas desa, dan audit aktivitas.",
 };
 
 export default async function AdminDashboardPage() {
@@ -14,7 +15,11 @@ export default async function AdminDashboardPage() {
     redirect("/masuk");
   }
 
-  const data = await getAdminDashboardData();
+  const [data, staffList] = await Promise.all([
+    getAdminDashboardData(),
+    getAdminStaffList(),
+  ]);
+
   if (!data) {
     redirect("/masuk");
   }
@@ -25,6 +30,7 @@ export default async function AdminDashboardPage() {
       submissions={data.submissions}
       umkmList={data.umkmList}
       auditLogs={data.auditLogs}
+      staffList={staffList}
     />
   );
 }

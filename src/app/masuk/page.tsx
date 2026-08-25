@@ -1,11 +1,12 @@
 import { Header } from "@/components/public/Header";
 import { Footer } from "@/components/public/Footer";
 import { MobileBottomNav } from "@/components/public/MobileBottomNav";
-import { loginAction, quickDemoLoginAction } from "@/lib/auth/actions";
+import { quickDemoLoginAction } from "@/lib/auth/actions";
 import { getSession } from "@/lib/auth/session";
+import { LoginForm } from "@/components/forms/LoginForm";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Store, ShieldCheck, Lock, User, KeyRound, Sparkles } from "lucide-react";
+import { Store, ShieldCheck, Lock, Sparkles } from "lucide-react";
 
 export const metadata = {
   title: "Masuk ke Akun — Etalase UMKM Desa Temon Wetan",
@@ -55,55 +56,8 @@ export default async function LoginPage({
             </div>
           )}
 
-          {/* Form Login Biasa */}
-          <form action={loginAction} className="space-y-4">
-            <div className="space-y-1">
-              <label
-                htmlFor="identifier"
-                className="block text-xs font-bold uppercase tracking-wider text-ink"
-              >
-                Email atau Nomor Telepon
-              </label>
-              <div className="relative">
-                <User className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  id="identifier"
-                  name="identifier"
-                  type="text"
-                  required
-                  placeholder="contoh: siti@umkm.id atau 08123456789"
-                  className="w-full bg-surface border border-line rounded-xl pl-10 pr-4 py-2.5 text-sm text-ink focus:bg-white focus:border-teal-official focus:outline-none transition-colors"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1">
-              <label
-                htmlFor="password"
-                className="block text-xs font-bold uppercase tracking-wider text-ink"
-              >
-                Kata Sandi
-              </label>
-              <div className="relative">
-                <KeyRound className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  id="password"
-                  name="password"
-                  type="password"
-                  required
-                  placeholder="••••••••"
-                  className="w-full bg-surface border border-line rounded-xl pl-10 pr-4 py-2.5 text-sm text-ink focus:bg-white focus:border-teal-official focus:outline-none transition-colors"
-                />
-              </div>
-            </div>
-
-            <button
-              type="submit"
-              className="w-full py-3.5 bg-teal-official hover:bg-teal-dark text-white font-bold rounded-xl text-sm shadow-sm transition-colors mt-2"
-            >
-              Masuk Sekarang
-            </button>
-          </form>
+          {/* Form Login */}
+          <LoginForm />
 
           {/* Quick Demo Logins Box (Memudahkan Uji Coba) */}
           <div className="pt-4 border-t border-line space-y-2.5">

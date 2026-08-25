@@ -16,6 +16,8 @@ import {
   ShieldCheck,
   Clock,
   AlertCircle,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 
 interface Category {
@@ -31,6 +33,7 @@ interface RegistrationWizardProps {
 
 export function RegistrationWizard({ categories, hamlets }: RegistrationWizardProps) {
   const [step, setStep] = useState(1);
+  const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [successData, setSuccessData] = useState<{ submissionId: string; umkmName: string } | null>(null);
@@ -312,18 +315,33 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                 <label className="block text-xs font-bold uppercase text-[#0F242A]">
                   Kata Sandi Akun Baru
                 </label>
-                <input
-                  type="password"
-                  value={formData.owner.password || ""}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      owner: { ...formData.owner, password: e.target.value },
-                    })
-                  }
-                  placeholder="Buat sandi untuk login kelola UMKM"
-                  className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
-                />
+                <div className="relative">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={formData.owner.password || ""}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        owner: { ...formData.owner, password: e.target.value },
+                      })
+                    }
+                    placeholder="Buat sandi untuk login kelola UMKM"
+                    className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl pl-3.5 pr-11 py-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 text-[#53707B] hover:text-[#008BA9] transition-colors focus:outline-none"
+                    title={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                    aria-label={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="w-4 h-4" />
+                    ) : (
+                      <Eye className="w-4 h-4" />
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           </div>

@@ -15,6 +15,7 @@ import {
   AdminStaffItem,
 } from "@/domain/admin-management/actions";
 import { logoutAction } from "@/lib/auth/actions";
+import { Pagination } from "@/components/common/Pagination";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -79,11 +80,35 @@ export function AdminDashboardClient({
   const [newStaffPassword, setNewStaffPassword] = useState("");
   const [showResetPassword, setShowResetPassword] = useState(false);
 
+  // State Paginasi & Limit Baris (15, 30, 50, 100)
+  const [pageSize, setPageSize] = useState(15);
+  const [pageSubmissions, setPageSubmissions] = useState(1);
+  const [pageUmkm, setPageUmkm] = useState(1);
+  const [pageStaff, setPageStaff] = useState(1);
+  const [pageLogs, setPageLogs] = useState(1);
+
   // Filtered Submissions
   const filteredSubmissions = submissions.filter((s) => {
     if (filterStatus === "all") return true;
     return s.status === filterStatus;
   });
+
+  const paginatedSubmissions = filteredSubmissions.slice(
+    (pageSubmissions - 1) * pageSize,
+    pageSubmissions * pageSize
+  );
+  const paginatedUmkm = umkmList.slice(
+    (pageUmkm - 1) * pageSize,
+    pageUmkm * pageSize
+  );
+  const paginatedStaff = staffList.slice(
+    (pageStaff - 1) * pageSize,
+    pageStaff * pageSize
+  );
+  const paginatedLogs = auditLogs.slice(
+    (pageLogs - 1) * pageSize,
+    pageLogs * pageSize
+  );
 
   const pendingCount = submissions.filter((s) => s.status === "pending").length;
   const revisionCount = submissions.filter((s) => s.status === "needs_revision").length;
@@ -373,7 +398,10 @@ export function AdminDashboardClient({
                   <button
                     key={f.key}
                     type="button"
-                    onClick={() => setFilterStatus(f.key)}
+                    onClick={() => {
+                      setFilterStatus(f.key);
+                      setPageSubmissions(1);
+                    }}
                     className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors ${
                       filterStatus === f.key
                         ? "bg-[#008BA9] text-white"
@@ -388,60 +416,72 @@ export function AdminDashboardClient({
 
             {/* List Submissions */}
             {filteredSubmissions.length > 0 ? (
-              <div className="space-y-3">
-                {filteredSubmissions.map((sub) => {
-                  let payload: any = {};
-                  try {
-                    payload = JSON.parse(sub.payloadSnapshot);
-                  } catch {}
+              <div className="space-y-4">
+                <div className="space-y-3">
+                  {paginatedSubmissions.map((sub) => {
+                    let payload: any = {};
+                    try {
+                      payload = JSON.parse(sub.payloadSnapshot);
+                    } catch {}
 
-                  const statusConfig: Record<string, { label: string; bg: string; text: string }> = {
-                    pending: { label: "Menunggu Verifikasi", bg: "bg-amber-50 border-amber-200", text: "text-amber-800" },
-                    needs_revision: { label: "Perlu Perbaikan", bg: "bg-blue-50 border-blue-200", text: "text-blue-800" },
-                    approved: { label: "Disetujui", bg: "bg-[#E6F7FA] border-[#008BA9]/30", text: "text-[#00414F]" },
-                    rejected: { label: "Ditolak", bg: "bg-red-50 border-red-200", text: "text-red-800" },
-                  };
+                    const statusConfig: Record<string, { label: string; bg: string; text: string }> = {
+                      pending: { label: "Menunggu Verifikasi", bg: "bg-amber-50 border-amber-200", text: "text-amber-800" },
+                      needs_revision: { label: "Perlu Perbaikan", bg: "bg-blue-50 border-blue-200", text: "text-blue-800" },
+                      approved: { label: "Disetujui", bg: "bg-[#E6F7FA] border-[#008BA9]/30", text: "text-[#00414F]" },
+                      rejected: { label: "Ditolak", bg: "bg-red-50 border-red-200", text: "text-red-800" },
+                    };
 
-                  const currentSt = statusConfig[sub.status] || statusConfig.pending;
+                    const currentSt = statusConfig[sub.status] || statusConfig.pending;
 
-                  return (
-                    <div
-                      key={sub.id}
-                      className="p-5 rounded-2xl border border-[#D8E5EB] hover:border-[#008BA9] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                    >
-                      <div className="space-y-1.5">
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${currentSt.bg} ${currentSt.text}`}
-                          >
-                            {currentSt.label}
-                          </span>
-                          <span className="text-xs text-[#53707B]">ID: {sub.id}</span>
-                          <span className="text-xs text-[#53707B]">• {formatDateIndo(sub.submittedAt)}</span>
+                    return (
+                      <div
+                        key={sub.id}
+                        className="p-5 rounded-2xl border border-[#D8E5EB] hover:border-[#008BA9] transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex items-center gap-2">
+                            <span
+                              className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold border ${currentSt.bg} ${currentSt.text}`}
+                            >
+                              {currentSt.label}
+                            </span>
+                            <span className="text-xs text-[#53707B]">ID: {sub.id}</span>
+                            <span className="text-xs text-[#53707B]">• {formatDateIndo(sub.submittedAt)}</span>
+                          </div>
+
+                          <h3 className="text-base font-bold text-[#0F242A]">
+                            {payload.umkm?.name || "Nama Usaha Tidak Terbaca"}
+                          </h3>
+
+                          <p className="text-xs text-[#53707B]">
+                            Pemohon: <strong>{payload.owner?.fullName}</strong> • HP: {payload.owner?.phone} • Dusun: {payload.location?.hamlet}
+                          </p>
                         </div>
 
-                        <h3 className="text-base font-bold text-[#0F242A]">
-                          {payload.umkm?.name || "Nama Usaha Tidak Terbaca"}
-                        </h3>
-
-                        <p className="text-xs text-[#53707B]">
-                          Pemohon: <strong>{payload.owner?.fullName}</strong> • HP: {payload.owner?.phone} • Dusun: {payload.location?.hamlet}
-                        </p>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedSubmission(sub)}
+                            className="px-4 py-2 bg-[#F7FAFC] hover:bg-[#008BA9] hover:text-white text-[#0F242A] text-xs font-bold rounded-xl border border-[#D8E5EB] transition-colors flex items-center gap-1.5"
+                          >
+                            <Eye className="w-4 h-4" />
+                            <span>Periksa Detail</span>
+                          </button>
+                        </div>
                       </div>
+                    );
+                  })}
+                </div>
 
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedSubmission(sub)}
-                          className="px-4 py-2 bg-[#F7FAFC] hover:bg-[#008BA9] hover:text-white text-[#0F242A] text-xs font-bold rounded-xl border border-[#D8E5EB] transition-colors flex items-center gap-1.5"
-                        >
-                          <Eye className="w-4 h-4" />
-                          <span>Periksa Detail</span>
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
+                {/* Pagination Controls */}
+                <Pagination
+                  currentPage={pageSubmissions}
+                  totalItems={filteredSubmissions.length}
+                  pageSize={pageSize}
+                  onPageChange={setPageSubmissions}
+                  onPageSizeChange={setPageSize}
+                  itemLabel="pengajuan masuk"
+                />
               </div>
             ) : (
               <div className="py-12 text-center text-[#53707B] space-y-2">
@@ -461,58 +501,77 @@ export function AdminDashboardClient({
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {umkmList.map((item) => (
-                <div
-                  key={item.id}
-                  className="p-5 rounded-2xl border border-[#D8E5EB] space-y-3 flex flex-col justify-between"
-                >
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between">
-                      <span
-                        className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold ${
-                          item.status === "active"
-                            ? "bg-[#E6F7FA] text-[#00414F]"
-                            : "bg-red-50 text-red-700"
-                        }`}
-                      >
-                        {item.status === "active" ? "AKTIF / TAYANG" : "DITANGGUHKAN"}
-                      </span>
-                      <span className="text-xs text-[#53707B]">
-                        Terdaftar: {formatDateIndo(item.createdAt)}
-                      </span>
+            {umkmList.length > 0 ? (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {paginatedUmkm.map((item) => (
+                    <div
+                      key={item.id}
+                      className="p-5 rounded-2xl border border-[#D8E5EB] space-y-3 flex flex-col justify-between"
+                    >
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-md text-[11px] font-bold ${
+                              item.status === "active"
+                                ? "bg-[#E6F7FA] text-[#00414F]"
+                                : "bg-red-50 text-red-700"
+                            }`}
+                          >
+                            {item.status === "active" ? "AKTIF / TAYANG" : "DITANGGUHKAN"}
+                          </span>
+                          <span className="text-xs text-[#53707B]">
+                            Terdaftar: {formatDateIndo(item.createdAt)}
+                          </span>
+                        </div>
+
+                        <h3 className="text-base font-bold text-[#0F242A]">{item.name}</h3>
+                        <p className="text-xs text-[#53707B] line-clamp-2">{item.summary}</p>
+                      </div>
+
+                      <div className="pt-3 border-t border-[#D8E5EB] flex items-center justify-between gap-2">
+                        <Link
+                          href={`/umkm/${item.slug}`}
+                          target="_blank"
+                          className="text-xs font-bold text-[#008BA9] hover:underline flex items-center gap-1"
+                        >
+                          <span>Lihat Etalase Publik</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </Link>
+
+                        <button
+                          type="button"
+                          disabled={isProcessing}
+                          onClick={() => handleToggleSuspend(item.id, item.status)}
+                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 ${
+                            item.status === "active"
+                              ? "bg-red-50 hover:bg-red-100 text-red-700"
+                              : "bg-[#E6F7FA] hover:bg-[#008BA9] hover:text-white text-[#00414F]"
+                          }`}
+                        >
+                          {item.status === "active" ? "Tangguhkan" : "Aktifkan Kembali"}
+                        </button>
+                      </div>
                     </div>
-
-                    <h3 className="text-base font-bold text-[#0F242A]">{item.name}</h3>
-                    <p className="text-xs text-[#53707B] line-clamp-2">{item.summary}</p>
-                  </div>
-
-                  <div className="pt-3 border-t border-[#D8E5EB] flex items-center justify-between gap-2">
-                    <Link
-                      href={`/umkm/${item.slug}`}
-                      target="_blank"
-                      className="text-xs font-bold text-[#008BA9] hover:underline flex items-center gap-1"
-                    >
-                      <span>Lihat Etalase Publik</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </Link>
-
-                    <button
-                      type="button"
-                      disabled={isProcessing}
-                      onClick={() => handleToggleSuspend(item.id, item.status)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 ${
-                        item.status === "active"
-                          ? "bg-red-50 hover:bg-red-100 text-red-700"
-                          : "bg-[#E6F7FA] hover:bg-[#008BA9] hover:text-white text-[#00414F]"
-                      }`}
-                    >
-                      {item.status === "active" ? "Tangguhkan" : "Aktifkan Kembali"}
-                    </button>
-                  </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+
+                {/* Pagination Controls */}
+                <Pagination
+                  currentPage={pageUmkm}
+                  totalItems={umkmList.length}
+                  pageSize={pageSize}
+                  onPageChange={setPageUmkm}
+                  onPageSizeChange={setPageSize}
+                  itemLabel="UMKM terdaftar"
+                />
+              </div>
+            ) : (
+              <div className="py-12 text-center text-[#53707B] space-y-2">
+                <Store className="w-10 h-10 mx-auto text-[#D8E5EB]" />
+                <p className="text-sm font-medium">Belum ada UMKM yang terdaftar.</p>
+              </div>
+            )}
           </section>
         )}
 
@@ -540,98 +599,116 @@ export function AdminDashboardClient({
             </div>
 
             {/* List Petugas Admin */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {staffList.map((staff) => {
-                const isSuper = staff.role === "superadmin";
-                const isActive = staff.status === "active";
+            {staffList.length > 0 ? (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {paginatedStaff.map((staff) => {
+                    const isSuper = staff.role === "superadmin";
+                    const isActive = staff.status === "active";
 
-                return (
-                  <div
-                    key={staff.id}
-                    className="p-5 rounded-2xl border border-[#D8E5EB] bg-[#F7FAFC] space-y-4 flex flex-col justify-between"
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
-                            isSuper
-                              ? "bg-[#FEF7E6] text-[#946200] border border-[#D08E0D]/30"
-                              : "bg-[#E6F7FA] text-[#006A82] border border-[#008BA9]/30"
-                          }`}
-                        >
-                          {isSuper ? "⭐ Superadmin Desa" : "🏛️ Admin Petugas Desa"}
-                        </span>
-
-                        <span
-                          className={`inline-flex items-center gap-1 text-[11px] font-bold ${
-                            isActive ? "text-[#00BA88]" : "text-red-600"
-                          }`}
-                        >
-                          {isActive ? (
-                            <>
-                              <UserCheck className="w-3.5 h-3.5" />
-                              <span>Aktif</span>
-                            </>
-                          ) : (
-                            <>
-                              <UserX className="w-3.5 h-3.5" />
-                              <span>Dinonaktifkan</span>
-                            </>
-                          )}
-                        </span>
-                      </div>
-
-                      <h3 className="text-base font-bold text-[#0F242A]">{staff.fullName}</h3>
-
-                      <div className="space-y-1 text-xs text-[#53707B]">
-                        {staff.email && (
-                          <p className="flex items-center gap-1.5 truncate">
-                            <Mail className="w-3.5 h-3.5 text-[#008BA9] shrink-0" />
-                            <span>{staff.email}</span>
-                          </p>
-                        )}
-                        {staff.phone && (
-                          <p className="flex items-center gap-1.5">
-                            <Phone className="w-3.5 h-3.5 text-[#D08E0D] shrink-0" />
-                            <span>{staff.phone}</span>
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* Action Buttons */}
-                    <div className="pt-3 border-t border-[#D8E5EB] flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSelectedStaffForPassword(staff);
-                          setNewStaffPassword("");
-                        }}
-                        className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#EDF4F7] text-[#00414F] text-xs font-bold border border-[#D8E5EB] transition-colors flex items-center gap-1"
+                    return (
+                      <div
+                        key={staff.id}
+                        className="p-5 rounded-2xl border border-[#D8E5EB] bg-[#F7FAFC] space-y-4 flex flex-col justify-between"
                       >
-                        <KeyRound className="w-3.5 h-3.5 text-[#008BA9]" />
-                        <span>Ganti Sandi</span>
-                      </button>
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${
+                                isSuper
+                                  ? "bg-[#FEF7E6] text-[#946200] border border-[#D08E0D]/30"
+                                  : "bg-[#E6F7FA] text-[#006A82] border border-[#008BA9]/30"
+                              }`}
+                            >
+                              {isSuper ? "⭐ Superadmin Desa" : "🏛️ Admin Petugas Desa"}
+                            </span>
 
-                      {staff.id !== admin.userId && (
-                        <button
-                          type="button"
-                          disabled={isProcessing}
-                          onClick={() => handleToggleStaffStatus(staff)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 ${
-                            isActive
-                              ? "bg-red-50 hover:bg-red-100 text-red-700"
-                              : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
-                          }`}
-                        >
-                          {isActive ? "Nonaktifkan" : "Aktifkan"}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                            <span
+                              className={`inline-flex items-center gap-1 text-[11px] font-bold ${
+                                isActive ? "text-[#00BA88]" : "text-red-600"
+                              }`}
+                            >
+                              {isActive ? (
+                                <>
+                                  <UserCheck className="w-3.5 h-3.5" />
+                                  <span>Aktif</span>
+                                </>
+                              ) : (
+                                <>
+                                  <UserX className="w-3.5 h-3.5" />
+                                  <span>Dinonaktifkan</span>
+                                </>
+                              )}
+                            </span>
+                          </div>
+
+                          <h3 className="text-base font-bold text-[#0F242A]">{staff.fullName}</h3>
+
+                          <div className="space-y-1 text-xs text-[#53707B]">
+                            {staff.email && (
+                              <p className="flex items-center gap-1.5 truncate">
+                                <Mail className="w-3.5 h-3.5 text-[#008BA9] shrink-0" />
+                                <span>{staff.email}</span>
+                              </p>
+                            )}
+                            {staff.phone && (
+                              <p className="flex items-center gap-1.5">
+                                <Phone className="w-3.5 h-3.5 text-[#D08E0D] shrink-0" />
+                                <span>{staff.phone}</span>
+                              </p>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Action Buttons */}
+                        <div className="pt-3 border-t border-[#D8E5EB] flex items-center justify-between gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedStaffForPassword(staff);
+                              setNewStaffPassword("");
+                            }}
+                            className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#EDF4F7] text-[#00414F] text-xs font-bold border border-[#D8E5EB] transition-colors flex items-center gap-1"
+                          >
+                            <KeyRound className="w-3.5 h-3.5 text-[#008BA9]" />
+                            <span>Ganti Sandi</span>
+                          </button>
+
+                          {staff.id !== admin.userId && (
+                            <button
+                              type="button"
+                              disabled={isProcessing}
+                              onClick={() => handleToggleStaffStatus(staff)}
+                              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 ${
+                                isActive
+                                  ? "bg-red-50 hover:bg-red-100 text-red-700"
+                                  : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
+                              }`}
+                            >
+                              {isActive ? "Nonaktifkan" : "Aktifkan"}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Pagination Controls */}
+                <Pagination
+                  currentPage={pageStaff}
+                  totalItems={staffList.length}
+                  pageSize={pageSize}
+                  onPageChange={setPageStaff}
+                  onPageSizeChange={setPageSize}
+                  itemLabel="petugas desa"
+                />
+              </div>
+            ) : (
+              <div className="py-12 text-center text-[#53707B]">
+                Belum ada staf petugas desa terdaftar.
+              </div>
+            )}
           </section>
         )}
 
@@ -642,25 +719,43 @@ export function AdminDashboardClient({
               Catatan Log Audit Moderasi Desa ({auditLogs.length})
             </h2>
 
-            <div className="space-y-2.5 max-h-[500px] overflow-y-auto pr-2">
-              {auditLogs.map((log) => (
-                <div
-                  key={log.id}
-                  className="p-3.5 rounded-xl bg-[#F7FAFC] border border-[#D8E5EB] text-xs space-y-1 text-[#0F242A]"
-                >
-                  <div className="flex items-center justify-between text-[#53707B]">
-                    <span>Petugas ID: <strong>{log.actorUserId}</strong> ({log.actorRole})</span>
-                    <span>{formatDateIndo(log.createdAt)}</span>
-                  </div>
-                  <p className="font-semibold text-[#008BA9]">
-                    AKSI: {log.action} • Objek: {log.entityType} ({log.entityId})
-                  </p>
-                  {log.reason && (
-                    <p className="text-[#53707B]">Catatan: {log.reason}</p>
-                  )}
+            {auditLogs.length > 0 ? (
+              <div className="space-y-4">
+                <div className="space-y-2.5 max-h-[600px] overflow-y-auto pr-2">
+                  {paginatedLogs.map((log) => (
+                    <div
+                      key={log.id}
+                      className="p-3.5 rounded-xl bg-[#F7FAFC] border border-[#D8E5EB] text-xs space-y-1 text-[#0F242A]"
+                    >
+                      <div className="flex items-center justify-between text-[#53707B]">
+                        <span>Petugas ID: <strong>{log.actorUserId}</strong> ({log.actorRole})</span>
+                        <span>{formatDateIndo(log.createdAt)}</span>
+                      </div>
+                      <p className="font-semibold text-[#008BA9]">
+                        AKSI: {log.action} • Objek: {log.entityType} ({log.entityId})
+                      </p>
+                      {log.reason && (
+                        <p className="text-[#53707B]">Catatan: {log.reason}</p>
+                      )}
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+
+                {/* Pagination Controls */}
+                <Pagination
+                  currentPage={pageLogs}
+                  totalItems={auditLogs.length}
+                  pageSize={pageSize}
+                  onPageChange={setPageLogs}
+                  onPageSizeChange={setPageSize}
+                  itemLabel="catatan aktivitas"
+                />
+              </div>
+            ) : (
+              <div className="py-12 text-center text-[#53707B]">
+                Belum ada catatan aktivitas sistem.
+              </div>
+            )}
           </section>
         )}
       </main>

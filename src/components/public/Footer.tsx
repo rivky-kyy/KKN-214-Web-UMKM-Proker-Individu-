@@ -43,6 +43,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/tentang" className="hover:text-gold-official transition-colors">
+                  Tentang Program
+                </Link>
+              </li>
+              <li>
                 <Link href="/daftar" className="hover:text-gold-official transition-colors">
                   Daftarkan Usaha Baru
                 </Link>

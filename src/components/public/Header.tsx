@@ -12,7 +12,7 @@ export function Header() {
   const navLinks = [
     { href: "/", label: "Beranda" },
     { href: "/jelajahi", label: "Jelajahi UMKM" },
-    { href: "/#tentang", label: "Tentang Program" },
+    { href: "/tentang", label: "Tentang Program" },
   ];
 
   return (

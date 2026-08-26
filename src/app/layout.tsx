@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { Suspense } from "react";
+import { RouteLoadingIndicator } from "@/components/common/RouteLoadingIndicator";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -29,6 +31,11 @@ export const metadata: Metadata = {
     "Kaliwangan",
     "Katalog Desa",
   ],
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
   openGraph: {
     type: "website",
     locale: "id_ID",
@@ -51,6 +58,9 @@ export default function RootLayout({
   return (
     <html lang="id" className={plusJakartaSans.variable}>
       <body className="bg-surface text-ink antialiased selection:bg-teal-light selection:text-teal-dark flex flex-col min-h-screen">
+        <Suspense fallback={null}>
+          <RouteLoadingIndicator />
+        </Suspense>
         {children}
       </body>
     </html>

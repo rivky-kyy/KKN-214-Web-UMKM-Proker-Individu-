@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#006A82" />
+      <stop offset="100%" stop-color="#008BA9" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F5B544" />
+      <stop offset="100%" stop-color="#D08E0D" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background Squircle -->
+  <rect width="64" height="64" rx="16" fill="url(#bgGrad)" />
+
+  <!-- Shield / Storefront Icon -->
+  <path d="M12 24 L32 14 L52 24 L52 28 L12 28 Z" fill="#FFFFFF" opacity="0.95" />
+  <path d="M16 28 L16 44 C16 48 20 51 32 54 C44 51 48 48 48 44 L48 28 Z" fill="#FFFFFF" opacity="0.2" />
+  
+  <!-- Store Pillars & Door -->
+  <rect x="18" y="29" width="6" height="16" rx="2" fill="#FFFFFF" />
+  <rect x="29" y="29" width="6" height="16" rx="2" fill="url(#goldGrad)" />
+  <rect x="40" y="29" width="6" height="16" rx="2" fill="#FFFFFF" />
+
+  <!-- Base Platform -->
+  <rect x="12" y="45" width="40" height="4" rx="2" fill="#FFFFFF" />
+  
+  <!-- Gold Accent Badge -->
+  <circle cx="48" cy="18" r="5" fill="url(#goldGrad)" stroke="#FFFFFF" stroke-width="1.5" />
+</svg>

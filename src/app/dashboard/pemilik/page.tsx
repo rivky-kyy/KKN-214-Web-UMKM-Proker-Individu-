@@ -4,8 +4,8 @@ import { OwnerDashboardClient } from "@/components/dashboard/OwnerDashboardClien
 import { redirect } from "next/navigation";
 
 export const metadata = {
-  title: "Dashboard Pemilik UMKM — Etalase Desa",
-  description: "Kelola profil etalase usaha dan ketersediaan produk Anda.",
+  title: "Dashboard Pemilik UMKM — Etalase Desa Temon Wetan",
+  description: "Kelola profil etalase usaha, produk, dan jam operasional toko Anda.",
 };
 
 export default async function OwnerDashboardPage() {
@@ -25,6 +25,7 @@ export default async function OwnerDashboardPage() {
       umkm={data.umkm}
       products={data.products}
       submissions={data.submissions}
+      businessHours={data.businessHours}
     />
   );
 }

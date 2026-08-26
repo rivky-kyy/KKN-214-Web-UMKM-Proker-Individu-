@@ -2,7 +2,14 @@
 
 import { useState } from "react";
 import { formatRupiah, formatDateIndo, formatThousandSeparator } from "@/lib/utils/format";
-import { addProductAction, updateProductAvailabilityAction } from "@/domain/umkm/owner-actions";
+import {
+  addProductAction,
+  updateProductAction,
+  deleteProductAction,
+  updateProductAvailabilityAction,
+  updateBusinessHoursAction,
+  DayScheduleInput,
+} from "@/domain/umkm/owner-actions";
 import { logoutAction } from "@/lib/auth/actions";
 import Link from "next/link";
 import Image from "next/image";
@@ -18,7 +25,21 @@ import {
   CheckCircle2,
   XCircle,
   HelpCircle,
+  Pencil,
+  Trash2,
+  Calendar,
+  Settings,
 } from "lucide-react";
+
+const DAY_NAMES = [
+  "Minggu",
+  "Senin",
+  "Selasa",
+  "Rabu",
+  "Kamis",
+  "Jumat",
+  "Sabtu",
+];
 
 interface OwnerDashboardClientProps {
   user: {
@@ -30,6 +51,7 @@ interface OwnerDashboardClientProps {
   umkm: any | null;
   products: any[];
   submissions: any[];
+  businessHours?: any[];
 }
 
 export function OwnerDashboardClient({
@@ -37,12 +59,44 @@ export function OwnerDashboardClient({
   umkm,
   products,
   submissions,
+  businessHours = [],
 }: OwnerDashboardClientProps) {
+  // Modal Tambah Produk
   const [showAddModal, setShowAddModal] = useState(false);
   const [modalPrice, setModalPrice] = useState("15.000");
+
+  // Modal Edit Produk
+  const [editingProduct, setEditingProduct] = useState<any | null>(null);
+  const [editPriceDisplay, setEditPriceDisplay] = useState("");
+
+  // Modal Jam Operasional
+  const [showHoursModal, setShowHoursModal] = useState(false);
+
+  // Inisialisasi State Jam Operasional (7 Hari: Senin=1 .. Sabtu=6, Minggu=0)
+  const initialHours: DayScheduleInput[] = [1, 2, 3, 4, 5, 6, 0].map((day) => {
+    const existing = businessHours.find((h) => h.dayOfWeek === day);
+    if (existing) {
+      return {
+        dayOfWeek: day,
+        opensAt: existing.opensAt || "08:00",
+        closesAt: existing.closesAt || "17:00",
+        isClosed: Boolean(existing.isClosed),
+      };
+    }
+    return {
+      dayOfWeek: day,
+      opensAt: day === 0 ? null : "08:00",
+      closesAt: day === 0 ? null : "17:00",
+      isClosed: day === 0,
+    };
+  });
+
+  const [hoursState, setHoursState] = useState<DayScheduleInput[]>(initialHours);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState("");
 
+  // Handler Tambah Produk
   const handleAddProduct = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
@@ -55,15 +109,114 @@ export function OwnerDashboardClient({
       setModalError(res.error);
     } else {
       setShowAddModal(false);
+      setModalPrice("15.000");
     }
   };
 
+  // Handler Buka Modal Edit Produk
+  const handleOpenEditProduct = (prod: any) => {
+    setEditingProduct(prod);
+    setEditPriceDisplay(
+      prod.priceAmount ? formatThousandSeparator(prod.priceAmount) : ""
+    );
+    setModalError("");
+  };
+
+  // Handler Simpan Edit Produk
+  const handleSaveEditProduct = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!editingProduct || !umkm) return;
+
+    setIsSubmitting(true);
+    setModalError("");
+    const formData = new FormData(e.currentTarget);
+    const res = await updateProductAction(formData);
+    setIsSubmitting(false);
+
+    if (res?.error) {
+      setModalError(res.error);
+    } else {
+      setEditingProduct(null);
+    }
+  };
+
+  // Handler Hapus Produk
+  const handleDeleteProduct = async (productId: string, productName: string) => {
+    if (!umkm) return;
+    if (
+      !confirm(
+        `Apakah Anda yakin ingin menghapus produk "${productName}" dari etalase?`
+      )
+    ) {
+      return;
+    }
+
+    setIsSubmitting(true);
+    const res = await deleteProductAction(productId, umkm.id);
+    setIsSubmitting(false);
+
+    if (res?.error) {
+      alert(res.error);
+    }
+  };
+
+  // Handler Cepat Update Status Ketersediaan
   const handleUpdateAvailability = async (
     productId: string,
     avail: "available" | "unavailable" | "preorder"
   ) => {
     if (!umkm) return;
     await updateProductAvailabilityAction(productId, umkm.id, avail);
+  };
+
+  // Handler Simpan Jam Operasional
+  const handleSaveHours = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!umkm) return;
+
+    setIsSubmitting(true);
+    setModalError("");
+    const res = await updateBusinessHoursAction(umkm.id, hoursState);
+    setIsSubmitting(false);
+
+    if (res?.error) {
+      setModalError(res.error);
+    } else {
+      setShowHoursModal(false);
+      alert("Jadwal jam operasional usaha berhasil diperbarui!");
+    }
+  };
+
+  // Preset Cepat Jam Operasional
+  const applyPreset = (type: "all-week" | "mon-sat" | "mon-fri") => {
+    if (type === "all-week") {
+      setHoursState(
+        [1, 2, 3, 4, 5, 6, 0].map((d) => ({
+          dayOfWeek: d,
+          opensAt: "08:00",
+          closesAt: "20:00",
+          isClosed: false,
+        }))
+      );
+    } else if (type === "mon-sat") {
+      setHoursState(
+        [1, 2, 3, 4, 5, 6, 0].map((d) => ({
+          dayOfWeek: d,
+          opensAt: d === 0 ? null : "08:00",
+          closesAt: d === 0 ? null : "17:00",
+          isClosed: d === 0,
+        }))
+      );
+    } else if (type === "mon-fri") {
+      setHoursState(
+        [1, 2, 3, 4, 5, 6, 0].map((d) => ({
+          dayOfWeek: d,
+          opensAt: d === 0 || d === 6 ? null : "08:00",
+          closesAt: d === 0 || d === 6 ? null : "17:00",
+          isClosed: d === 0 || d === 6,
+        }))
+      );
+    }
   };
 
   // Cek apakah ada pengajuan yang membutuhkan revisi
@@ -126,7 +279,11 @@ export function OwnerDashboardClient({
                 Pemberitahuan: Admin Desa Meminta Perbaikan Pengajuan
               </h3>
               <p className="text-sm text-amber-800 leading-relaxed">
-                Catatan dari Admin: <em>"{pendingSubmission.adminNote || "Mohon periksa kembali data profil atau foto produk Anda."}"</em>
+                Catatan dari Admin:{" "}
+                <em>
+                  "{pendingSubmission.adminNote ||
+                    "Mohon periksa kembali data profil atau foto produk Anda."}"
+                </em>
               </p>
             </div>
           </div>
@@ -176,21 +333,34 @@ export function OwnerDashboardClient({
               <span className="text-sm text-[#53707B] font-medium">Item Aktif</span>
             </div>
             <p className="text-xs text-[#53707B]">
-              Kelola ketersediaan stok atau tambah varian produk baru.
+              Kelola produk, edit harga, atau perbarui ketersediaan stok.
             </p>
           </div>
 
-          {/* Profil UMKM Terdaftar */}
-          <div className="bg-white p-6 rounded-3xl border border-[#D8E5EB] shadow-xs space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#53707B]">
-              Nama Usaha Terdaftar
-            </span>
-            <h3 className="text-lg font-extrabold text-[#00414F] truncate">
-              {umkm ? umkm.name : "Belum terbit"}
-            </h3>
-            <p className="text-xs text-[#53707B] truncate">
-              {umkm ? umkm.summary : "Silakan kirimkan pengajuan pendaftaran."}
-            </p>
+          {/* Profil UMKM Terdaftar & Tombol Jam Operasional */}
+          <div className="bg-white p-6 rounded-3xl border border-[#D8E5EB] shadow-xs space-y-3 flex flex-col justify-between">
+            <div className="space-y-1">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#53707B]">
+                Nama Usaha Terdaftar
+              </span>
+              <h3 className="text-lg font-extrabold text-[#00414F] truncate">
+                {umkm ? umkm.name : "Belum terbit"}
+              </h3>
+              <p className="text-xs text-[#53707B] truncate">
+                {umkm ? umkm.summary : "Silakan kirimkan pengajuan pendaftaran."}
+              </p>
+            </div>
+
+            {umkm && (
+              <button
+                type="button"
+                onClick={() => setShowHoursModal(true)}
+                className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F7FAFC] hover:bg-[#E6F7FA] text-[#006A82] text-xs font-bold border border-[#D8E5EB] transition-colors"
+              >
+                <Clock className="w-3.5 h-3.5 text-[#008BA9]" />
+                <span>⚙️ Atur Jam Operasional</span>
+              </button>
+            )}
           </div>
         </div>
 
@@ -203,18 +373,29 @@ export function OwnerDashboardClient({
                   Daftar Produk Etalase ({products.length})
                 </h2>
                 <p className="text-xs sm:text-sm text-[#53707B]">
-                  Ubah ketersediaan stok langsung atau tambahkan produk baru.
+                  Klik tombol Edit untuk mengubah harga/nama, atau ubah ketersediaan stok langsung.
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={() => setShowAddModal(true)}
-                className="inline-flex items-center justify-center gap-2 bg-[#008BA9] hover:bg-[#006A82] text-white px-5 py-3 rounded-2xl text-sm font-bold shadow-xs transition-colors self-start sm:self-auto"
-              >
-                <Plus className="w-4 h-4" />
-                <span>Tambah Produk Baru</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowHoursModal(true)}
+                  className="hidden sm:inline-flex items-center gap-2 bg-[#F7FAFC] hover:bg-[#E6F7FA] text-[#00414F] px-4 py-3 rounded-2xl text-xs font-bold border border-[#D8E5EB] transition-colors"
+                >
+                  <Clock className="w-4 h-4 text-[#008BA9]" />
+                  <span>Jam Buka Toko</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(true)}
+                  className="inline-flex items-center justify-center gap-2 bg-[#008BA9] hover:bg-[#006A82] text-white px-5 py-3 rounded-2xl text-sm font-bold shadow-xs transition-colors"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Tambah Produk Baru</span>
+                </button>
+              </div>
             </div>
 
             {/* List Produk */}
@@ -223,7 +404,7 @@ export function OwnerDashboardClient({
                 {products.map((prod) => (
                   <div
                     key={prod.id}
-                    className="p-4 rounded-2xl border border-[#D8E5EB] bg-[#FBF7EE] flex gap-4 items-start"
+                    className="p-4 rounded-2xl border border-[#D8E5EB] bg-[#FBF7EE] flex gap-4 items-start justify-between"
                   >
                     <div className="relative w-20 h-20 rounded-xl bg-[#E6F7FA] overflow-hidden shrink-0">
                       <Image
@@ -238,9 +419,30 @@ export function OwnerDashboardClient({
                     </div>
 
                     <div className="flex-1 space-y-1">
-                      <h4 className="text-base font-bold text-[#0F242A] line-clamp-1">
-                        {prod.name}
-                      </h4>
+                      <div className="flex items-start justify-between gap-2">
+                        <h4 className="text-base font-bold text-[#0F242A] line-clamp-1">
+                          {prod.name}
+                        </h4>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditProduct(prod)}
+                            className="p-1.5 rounded-lg bg-white hover:bg-[#E6F7FA] text-[#008BA9] border border-[#D8E5EB] transition-colors"
+                            title="Edit Rincian Produk"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteProduct(prod.id, prod.name)}
+                            className="p-1.5 rounded-lg bg-white hover:bg-red-50 text-red-600 border border-[#D8E5EB] transition-colors"
+                            title="Hapus Produk"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
                       <p className="text-sm font-extrabold text-[#D08E0D]">
                         {formatRupiah(prod.priceAmount)}
                       </p>
@@ -307,7 +509,7 @@ export function OwnerDashboardClient({
         )}
       </main>
 
-      {/* Modal Tambah Produk Baru */}
+      {/* MODAL 1: Tambah Produk Baru */}
       {showAddModal && umkm && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 flex items-center justify-center">
           <div className="relative bg-white rounded-3xl border border-[#D8E5EB] max-w-lg w-full p-5 sm:p-7 shadow-2xl my-auto max-h-[90vh] flex flex-col">
@@ -426,6 +628,305 @@ export function OwnerDashboardClient({
                     className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50"
                   >
                     {isSubmitting ? "Menyimpan..." : "Simpan Produk"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 2: Edit Rincian Produk */}
+      {editingProduct && umkm && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 flex items-center justify-center">
+          <div className="relative bg-white rounded-3xl border border-[#D8E5EB] max-w-lg w-full p-5 sm:p-7 shadow-2xl my-auto max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-[#D8E5EB] pb-3 shrink-0">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-[#E6F7FA] text-[#008BA9] flex items-center justify-center">
+                  <Pencil className="w-4 h-4" />
+                </div>
+                <h3 className="text-lg font-bold text-[#00414F]">
+                  Edit Rincian Produk
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setEditingProduct(null)}
+                className="w-8 h-8 rounded-full bg-[#F7FAFC] hover:bg-[#EDF4F7] flex items-center justify-center text-[#53707B] hover:text-[#0F242A] font-bold text-base transition-colors"
+                aria-label="Tutup jendela edit produk"
+              >
+                ✕
+              </button>
+            </div>
+
+            {modalError && (
+              <div className="p-3 my-2 bg-red-50 text-red-700 text-xs font-semibold rounded-xl shrink-0">
+                {modalError}
+              </div>
+            )}
+
+            <div className="overflow-y-auto pr-1 sm:pr-2 pt-3 flex-1">
+              <form onSubmit={handleSaveEditProduct} className="space-y-4">
+                <input type="hidden" name="productId" value={editingProduct.id} />
+                <input type="hidden" name="umkmId" value={umkm.id} />
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                    Nama Produk *
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    required
+                    defaultValue={editingProduct.name}
+                    placeholder="contoh: Keripik Balado Pedas"
+                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                    Harga Satuan (Rupiah) *
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#53707B] pointer-events-none">
+                      Rp
+                    </span>
+                    <input
+                      type="text"
+                      name="priceAmount"
+                      inputMode="numeric"
+                      required
+                      value={editPriceDisplay}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/\D/g, "");
+                        setEditPriceDisplay(raw ? formatThousandSeparator(raw) : "");
+                      }}
+                      placeholder="contoh: 15.000"
+                      className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl pl-10 pr-3 py-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                    Deskripsi & Komposisi Produk *
+                  </label>
+                  <textarea
+                    name="description"
+                    rows={3}
+                    required
+                    defaultValue={editingProduct.description}
+                    placeholder="Jelaskan rasa, bahan baku, atau ukuran kemasan..."
+                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                    URL Foto Produk (Opsional)
+                  </label>
+                  <input
+                    type="url"
+                    name="imageUrl"
+                    defaultValue={editingProduct.imageUrl || ""}
+                    placeholder="https://..."
+                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                    Status Ketersediaan
+                  </label>
+                  <select
+                    name="availability"
+                    defaultValue={editingProduct.availability || "available"}
+                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  >
+                    <option value="available">Tersedia</option>
+                    <option value="unavailable">Habis</option>
+                    <option value="preorder">Pre-Order</option>
+                  </select>
+                </div>
+
+                <div className="pt-4 border-t border-[#D8E5EB] flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditingProduct(null)}
+                    className="py-2.5 px-4 rounded-xl border border-[#D8E5EB] text-xs font-bold text-[#0F242A] hover:bg-[#EDF4F7]"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50"
+                  >
+                    {isSubmitting ? "Menyimpan..." : "Simpan Perubahan"}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 3: Atur Jam Operasional Toko */}
+      {showHoursModal && umkm && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 flex items-center justify-center">
+          <div className="relative bg-white rounded-3xl border border-[#D8E5EB] max-w-xl w-full p-5 sm:p-7 shadow-2xl my-auto max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-[#D8E5EB] pb-3 shrink-0">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-[#FEF7E6] text-[#946200] flex items-center justify-center">
+                  <Clock className="w-4 h-4 text-[#D08E0D]" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-[#00414F]">
+                    Atur Jam Operasional Usaha
+                  </h3>
+                  <p className="text-xs text-[#53707B]">
+                    Tentukan jam buka dan hari libur untuk toko Anda.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowHoursModal(false)}
+                className="w-8 h-8 rounded-full bg-[#F7FAFC] hover:bg-[#EDF4F7] flex items-center justify-center text-[#53707B] hover:text-[#0F242A] font-bold text-base transition-colors"
+                aria-label="Tutup modal jam operasional"
+              >
+                ✕
+              </button>
+            </div>
+
+            {/* Quick Presets */}
+            <div className="py-3 border-b border-[#D8E5EB] flex items-center gap-2 flex-wrap text-xs font-semibold">
+              <span className="text-[#53707B]">Pilihan Cepat:</span>
+              <button
+                type="button"
+                onClick={() => applyPreset("mon-sat")}
+                className="px-2.5 py-1 rounded-lg bg-[#F7FAFC] hover:bg-[#E6F7FA] text-[#006A82] border border-[#D8E5EB]"
+              >
+                Senin - Sabtu (Minggu Libur)
+              </button>
+              <button
+                type="button"
+                onClick={() => applyPreset("all-week")}
+                className="px-2.5 py-1 rounded-lg bg-[#F7FAFC] hover:bg-[#E6F7FA] text-[#006A82] border border-[#D8E5EB]"
+              >
+                Setiap Hari Buka
+              </button>
+              <button
+                type="button"
+                onClick={() => applyPreset("mon-fri")}
+                className="px-2.5 py-1 rounded-lg bg-[#F7FAFC] hover:bg-[#E6F7FA] text-[#006A82] border border-[#D8E5EB]"
+              >
+                Senin - Jumat
+              </button>
+            </div>
+
+            {modalError && (
+              <div className="p-3 my-2 bg-red-50 text-red-700 text-xs font-semibold rounded-xl shrink-0">
+                {modalError}
+              </div>
+            )}
+
+            {/* Form 7 Hari */}
+            <div className="overflow-y-auto pr-1 sm:pr-2 pt-3 flex-1">
+              <form onSubmit={handleSaveHours} className="space-y-3">
+                {hoursState.map((h, idx) => {
+                  const dayName = DAY_NAMES[h.dayOfWeek];
+                  return (
+                    <div
+                      key={h.dayOfWeek}
+                      className={`p-3 rounded-2xl border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                        h.isClosed
+                          ? "bg-gray-50 border-gray-200 opacity-70"
+                          : "bg-[#FBF7EE] border-[#D8E5EB]"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <label className="flex items-center gap-2 cursor-pointer">
+                          <input
+                            type="checkbox"
+                            checked={!h.isClosed}
+                            onChange={(e) => {
+                              const next = [...hoursState];
+                              next[idx].isClosed = !e.target.checked;
+                              if (!next[idx].opensAt) next[idx].opensAt = "08:00";
+                              if (!next[idx].closesAt) next[idx].closesAt = "17:00";
+                              setHoursState(next);
+                            }}
+                            className="w-4 h-4 text-[#008BA9] rounded-md focus:ring-0"
+                          />
+                          <span className="text-xs font-bold text-[#0F242A] min-w-[70px]">
+                            {dayName}
+                          </span>
+                        </label>
+
+                        <span
+                          className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
+                            h.isClosed
+                              ? "bg-red-100 text-red-700"
+                              : "bg-emerald-100 text-emerald-800"
+                          }`}
+                        >
+                          {h.isClosed ? "Tutup / Libur" : "Buka"}
+                        </span>
+                      </div>
+
+                      {!h.isClosed && (
+                        <div className="flex items-center gap-2 text-xs">
+                          <div className="flex items-center gap-1">
+                            <span className="text-[#53707B]">Buka:</span>
+                            <input
+                              type="time"
+                              value={h.opensAt || "08:00"}
+                              onChange={(e) => {
+                                const next = [...hoursState];
+                                next[idx].opensAt = e.target.value;
+                                setHoursState(next);
+                              }}
+                              className="bg-white border border-[#D8E5EB] rounded-lg px-2 py-1 text-xs text-[#0F242A]"
+                            />
+                          </div>
+
+                          <span className="text-[#53707B]">-</span>
+
+                          <div className="flex items-center gap-1">
+                            <span className="text-[#53707B]">Tutup:</span>
+                            <input
+                              type="time"
+                              value={h.closesAt || "17:00"}
+                              onChange={(e) => {
+                                const next = [...hoursState];
+                                next[idx].closesAt = e.target.value;
+                                setHoursState(next);
+                              }}
+                              className="bg-white border border-[#D8E5EB] rounded-lg px-2 py-1 text-xs text-[#0F242A]"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                <div className="pt-4 border-t border-[#D8E5EB] flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowHoursModal(false)}
+                    className="py-2.5 px-4 rounded-xl border border-[#D8E5EB] text-xs font-bold text-[#0F242A] hover:bg-[#EDF4F7]"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50"
+                  >
+                    {isSubmitting ? "Menyimpan..." : "Simpan Jam Operasional"}
                   </button>
                 </div>
               </form>

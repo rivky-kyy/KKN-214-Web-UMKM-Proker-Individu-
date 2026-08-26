@@ -146,25 +146,26 @@ export async function approveSubmissionAction(submissionId: string) {
     isVerified: true,
     isPrimary: true,
   });
-  await insertRows("businessHours", [
-    ...Array.from({ length: 6 }, (_, index) => ({
-      id: `bh-${newUmkm.id}-${index + 1}`,
+  const opensAt = payload.opensAt || "08:00";
+  const closesAt = payload.closesAt || "17:00";
+  const operatingDays = payload.operatingDays || "mon-sat";
+
+  const businessHoursRows = [1, 2, 3, 4, 5, 6, 0].map((day) => {
+    let isClosed = false;
+    if (operatingDays === "mon-sat" && day === 0) isClosed = true;
+    if (operatingDays === "mon-fri" && (day === 0 || day === 6)) isClosed = true;
+
+    return {
+      id: `bh-${newUmkm.id}-${day}`,
       umkmId: newUmkm.id,
-      dayOfWeek: index + 1,
-      opensAt: "08:00",
-      closesAt: "17:00",
-      isClosed: false,
-    })),
-    {
-      id: `bh-${newUmkm.id}-0`,
-      umkmId: newUmkm.id,
-      dayOfWeek: 0,
-      opensAt: null,
-      closesAt: null,
-      isClosed: true,
-      note: "Tutup di hari Minggu",
-    },
-  ]);
+      dayOfWeek: day,
+      opensAt: isClosed ? null : opensAt,
+      closesAt: isClosed ? null : closesAt,
+      isClosed,
+    };
+  });
+
+  await insertRows("businessHours", businessHoursRows);
 
   if (payload.product && payload.product.name?.trim()) {
     const productName = payload.product.name.trim();

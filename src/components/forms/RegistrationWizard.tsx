@@ -70,6 +70,9 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
       description: "",
       imageUrl: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80",
     },
+    opensAt: "08:00",
+    closesAt: "17:00",
+    operatingDays: "mon-sat",
   });
 
   // Load draft from localStorage if available
@@ -537,6 +540,52 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                 <p className="text-[11px] text-[#53707B] pl-7">
                   Jika tidak dicentang, hanya wilayah dusun yang akan ditampilkan demi privasi usaha rumahan.
                 </p>
+              </div>
+
+              {/* Jam Operasional Toko (Opsional / Fleksibel) */}
+              <div className="p-4 bg-[#FBF7EE] border border-[#D8E5EB] rounded-2xl space-y-3">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#00414F]">
+                  <Clock className="w-4 h-4 text-[#D08E0D]" />
+                  <span>Jadwal Jam Operasional Toko (Bisa Diubah Kapan Saja)</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                  <div>
+                    <label className="block text-[#53707B] mb-1 font-semibold">Hari Operasional</label>
+                    <select
+                      value={formData.operatingDays || "mon-sat"}
+                      onChange={(e) =>
+                        setFormData({ ...formData, operatingDays: e.target.value })
+                      }
+                      className="w-full bg-white border border-[#D8E5EB] rounded-xl p-2.5 text-xs text-[#0F242A] focus:outline-none focus:border-[#008BA9]"
+                    >
+                      <option value="mon-sat">Senin - Sabtu (Minggu Libur)</option>
+                      <option value="all-week">Setiap Hari Buka</option>
+                      <option value="mon-fri">Senin - Jumat (Weekend Libur)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[#53707B] mb-1 font-semibold">Jam Buka</label>
+                    <input
+                      type="time"
+                      value={formData.opensAt || "08:00"}
+                      onChange={(e) =>
+                        setFormData({ ...formData, opensAt: e.target.value })
+                      }
+                      className="w-full bg-white border border-[#D8E5EB] rounded-xl p-2.5 text-xs text-[#0F242A] focus:outline-none focus:border-[#008BA9]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[#53707B] mb-1 font-semibold">Jam Tutup</label>
+                    <input
+                      type="time"
+                      value={formData.closesAt || "17:00"}
+                      onChange={(e) =>
+                        setFormData({ ...formData, closesAt: e.target.value })
+                      }
+                      className="w-full bg-white border border-[#D8E5EB] rounded-xl p-2.5 text-xs text-[#0F242A] focus:outline-none focus:border-[#008BA9]"
+                    />
+                  </div>
+                </div>
               </div>
             </div>
           </div>

@@ -2,9 +2,11 @@
 
 import {
   insertRow,
+  insertRows,
   readRows,
   updateRowById,
   type ProductAvailability,
+  type BusinessHourRow,
 } from "@/db";
 import { createEntityId } from "@/db/id";
 import { getSession } from "@/lib/auth/session";
@@ -15,23 +17,29 @@ function timestamp(value: Date | null): number {
   return value?.getTime() || 0;
 }
 
-/** Ambil data UMKM dan pengajuan milik pengguna saat ini. */
+/** Ambil data UMKM, produk, jam operasional, dan pengajuan milik pengguna saat ini. */
 export async function getOwnerDashboardData() {
   const session = await getSession();
   if (!session) return null;
 
-  const [ownerships, umkmRows, products, submissions] = await Promise.all([
+  const [ownerships, umkmRows, products, submissions, businessHours] = await Promise.all([
     readRows("umkmOwnerships"),
     readRows("umkm"),
     readRows("products"),
     readRows("submissions"),
+    readRows("businessHours"),
   ]);
+
   const ownership = ownerships.find(
     (item) => item.userId === session.userId && item.status === "active"
   );
   const ownedUmkm = ownership
     ? umkmRows.find((item) => item.id === ownership.umkmId) || null
     : null;
+
+  const relevantBusinessHours = ownedUmkm
+    ? businessHours.filter((bh) => bh.umkmId === ownedUmkm.id)
+    : [];
 
   return {
     user: session,
@@ -44,6 +52,7 @@ export async function getOwnerDashboardData() {
           )
           .sort((a, b) => timestamp(b.createdAt) - timestamp(a.createdAt))
       : [],
+    businessHours: relevantBusinessHours,
     submissions: submissions
       .filter((submission) => submission.submittedBy === session.userId)
       .sort((a, b) => timestamp(b.createdAt) - timestamp(a.createdAt))
@@ -96,7 +105,10 @@ export async function addProductAction(formData: FormData) {
       imageUrl ||
       "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&auto=format&fit=crop&q=80",
     publishedAt: new Date(),
+    createdAt: new Date(),
+    updatedAt: new Date(),
   });
+
   await insertRow("auditLogs", {
     id: createEntityId("aud"),
     actorUserId: session.userId,
@@ -105,6 +117,7 @@ export async function addProductAction(formData: FormData) {
     entityType: "product",
     entityId: productId,
     reason: `Penambahan produk baru: ${name}`,
+    createdAt: new Date(),
   });
 
   revalidatePath("/dashboard/pemilik");
@@ -112,7 +125,102 @@ export async function addProductAction(formData: FormData) {
   return { success: true };
 }
 
-/** Ubah ketersediaan produk. */
+/** Edit detail produk yang sudah ada dari dashboard pemilik. */
+export async function updateProductAction(formData: FormData) {
+  const session = await getSession();
+  if (!session) return { error: "Sesi telah berakhir. Silakan masuk kembali." };
+
+  const productId = formData.get("productId")?.toString();
+  const umkmId = formData.get("umkmId")?.toString();
+  const name = formData.get("name")?.toString().trim();
+  const priceAmount =
+    Number(formData.get("priceAmount")?.toString().replace(/\D/g, "")) || 0;
+  const description = formData.get("description")?.toString().trim();
+  const imageUrl = formData.get("imageUrl")?.toString().trim();
+  const availability = (formData.get("availability")?.toString() ||
+    "available") as ProductAvailability;
+
+  if (!productId || !umkmId || !name || !description) {
+    return { error: "Nama produk dan deskripsi wajib diisi." };
+  }
+  if (!["available", "unavailable", "preorder"].includes(availability)) {
+    return { error: "Status ketersediaan produk tidak valid." };
+  }
+
+  const ownerships = await readRows("umkmOwnerships");
+  const ownership = ownerships.find(
+    (item) => item.umkmId === umkmId && item.userId === session.userId
+  );
+  if (!ownership && session.role !== "admin" && session.role !== "superadmin") {
+    return { error: "Akses ditolak." };
+  }
+
+  const patch: Partial<any> = {
+    name,
+    description,
+    priceAmount,
+    availability,
+    updatedAt: new Date(),
+  };
+
+  if (imageUrl) {
+    patch.imageUrl = imageUrl;
+  }
+
+  await updateRowById("products", productId, patch);
+
+  await insertRow("auditLogs", {
+    id: createEntityId("aud"),
+    actorUserId: session.userId,
+    actorRole: session.role,
+    action: "UPDATE_PRODUCT",
+    entityType: "product",
+    entityId: productId,
+    reason: `Memperbarui rincian produk: ${name} (${priceAmount})`,
+    createdAt: new Date(),
+  });
+
+  revalidatePath("/dashboard/pemilik");
+  revalidatePath("/jelajahi");
+  return { success: true };
+}
+
+/** Hapus / Arsipkan produk dari etalase. */
+export async function deleteProductAction(productId: string, umkmId: string) {
+  const session = await getSession();
+  if (!session) return { error: "Sesi telah berakhir." };
+
+  const ownerships = await readRows("umkmOwnerships");
+  const ownership = ownerships.find(
+    (item) => item.umkmId === umkmId && item.userId === session.userId
+  );
+  if (!ownership && session.role !== "admin" && session.role !== "superadmin") {
+    return { error: "Akses ditolak." };
+  }
+
+  await updateRowById("products", productId, {
+    status: "archived",
+    updatedAt: new Date(),
+    deletedAt: new Date(),
+  });
+
+  await insertRow("auditLogs", {
+    id: createEntityId("aud"),
+    actorUserId: session.userId,
+    actorRole: session.role,
+    action: "ARCHIVE_PRODUCT",
+    entityType: "product",
+    entityId: productId,
+    reason: "Menghapus/mengarsipkan produk dari etalase",
+    createdAt: new Date(),
+  });
+
+  revalidatePath("/dashboard/pemilik");
+  revalidatePath("/jelajahi");
+  return { success: true };
+}
+
+/** Ubah ketersediaan produk (Quick Toggle). */
 export async function updateProductAvailabilityAction(
   productId: string,
   umkmId: string,
@@ -136,5 +244,70 @@ export async function updateProductAvailabilityAction(
   if (!updated) return { error: "Produk tidak ditemukan." };
 
   revalidatePath("/dashboard/pemilik");
+  return { success: true };
+}
+
+export interface DayScheduleInput {
+  dayOfWeek: number;
+  opensAt: string | null;
+  closesAt: string | null;
+  isClosed: boolean;
+}
+
+/** Perbarui jadwal jam operasional UMKM dari dashboard pemilik. */
+export async function updateBusinessHoursAction(
+  umkmId: string,
+  schedules: DayScheduleInput[]
+) {
+  const session = await getSession();
+  if (!session) return { error: "Sesi telah berakhir." };
+
+  const ownerships = await readRows("umkmOwnerships");
+  const ownership = ownerships.find(
+    (item) => item.umkmId === umkmId && item.userId === session.userId
+  );
+  if (!ownership && session.role !== "admin" && session.role !== "superadmin") {
+    return { error: "Akses ditolak." };
+  }
+
+  const existingHours = await readRows("businessHours");
+  const umkmHours = existingHours.filter((bh) => bh.umkmId === umkmId);
+
+  for (const sch of schedules) {
+    const existing = umkmHours.find((h) => h.dayOfWeek === sch.dayOfWeek);
+    if (existing) {
+      await updateRowById("businessHours", existing.id, {
+        opensAt: sch.isClosed ? null : sch.opensAt,
+        closesAt: sch.isClosed ? null : sch.closesAt,
+        isClosed: sch.isClosed,
+        updatedAt: new Date(),
+      });
+    } else {
+      await insertRow("businessHours", {
+        id: `bh-${umkmId}-${sch.dayOfWeek}`,
+        umkmId,
+        dayOfWeek: sch.dayOfWeek,
+        opensAt: sch.isClosed ? null : sch.opensAt,
+        closesAt: sch.isClosed ? null : sch.closesAt,
+        isClosed: sch.isClosed,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
+    }
+  }
+
+  await insertRow("auditLogs", {
+    id: createEntityId("aud"),
+    actorUserId: session.userId,
+    actorRole: session.role,
+    action: "UPDATE_BUSINESS_HOURS",
+    entityType: "umkm",
+    entityId: umkmId,
+    reason: "Memperbarui jadwal jam operasional usaha",
+    createdAt: new Date(),
+  });
+
+  revalidatePath("/dashboard/pemilik");
+  revalidatePath("/jelajahi");
   return { success: true };
 }

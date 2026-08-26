@@ -35,6 +35,9 @@ export interface SubmitRegistrationData {
     description: string;
     imageUrl?: string;
   };
+  opensAt?: string;
+  closesAt?: string;
+  operatingDays?: string;
 }
 
 export async function submitRegistrationAction(payload: SubmitRegistrationData) {

@@ -18,6 +18,9 @@ import {
   HeartHandshake,
   MessageCircle,
   ShoppingBag,
+  BadgeCheck,
+  Compass,
+  PlusCircle,
 } from "lucide-react";
 
 export const metadata = {
@@ -73,8 +76,8 @@ export default function TentangProgramPage() {
       <Header />
 
       <main className="flex-1 space-y-16 pb-16">
-        {/* HERO SECTION */}
-        <section className="bg-gradient-to-b from-[#E6F7FA]/70 to-[#F7FAFC] border-b border-line pt-10 pb-16">
+        {/* HERO SECTION 2-KOLOM (KIRI & KANAN PROPORSIONAL) */}
+        <section className="bg-gradient-to-b from-[#E6F7FA]/75 via-[#F1F9FB] to-[#F7FAFC] border-b border-line pt-8 pb-14 sm:pt-10 sm:pb-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
             {/* Breadcrumb */}
             <nav className="flex items-center gap-2 text-xs font-semibold text-muted">
@@ -85,19 +88,115 @@ export default function TentangProgramPage() {
               <span className="text-teal-dark font-bold">Tentang Program</span>
             </nav>
 
-            <div className="max-w-3xl space-y-4">
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-light text-teal-dark text-xs font-bold border border-teal-official/25">
-                <Sparkles className="w-3.5 h-3.5 text-teal-official" />
-                <span>Program Inovasi Digitalisasi Kalurahan Temon Wetan</span>
+            {/* Grid 2 Kolom Kiri & Kanan */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+              {/* Kolom Kiri: Teks Judul, Pengantar, & Tombol Aksi */}
+              <div className="lg:col-span-7 space-y-5">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-light text-teal-dark text-xs font-bold border border-teal-official/25">
+                  <Sparkles className="w-3.5 h-3.5 text-teal-official" />
+                  <span>Program Inovasi Digitalisasi Kalurahan Temon Wetan</span>
+                </div>
+
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-ink leading-tight tracking-tight">
+                  Mendorong Kemandirian & Pertumbuhan{" "}
+                  <span className="text-teal-official">UMKM Temon Wetan</span>
+                </h1>
+
+                <p className="text-sm sm:text-base text-muted leading-relaxed max-w-2xl">
+                  Platform etalase digital resmi yang dirancang untuk mendokumentasikan, mempromosikan, dan memperluas jangkauan pasar produk lokal warga Kalurahan Temon Wetan, Kapanewon Temon, Kabupaten Kulon Progo.
+                </p>
+
+                {/* Tombol Aksi Cepat */}
+                <div className="pt-2 flex flex-wrap items-center gap-3">
+                  <Link
+                    href="/jelajahi"
+                    className="inline-flex items-center gap-2 bg-teal-official hover:bg-teal-dark text-white text-xs sm:text-sm font-bold px-6 py-3 rounded-xl shadow-xs hover:shadow transition-all"
+                  >
+                    <Compass className="w-4 h-4" />
+                    <span>Jelajahi Produk & Usaha</span>
+                  </Link>
+
+                  <Link
+                    href="/daftar"
+                    className="inline-flex items-center gap-2 bg-white hover:bg-teal-light text-ink hover:text-teal-dark text-xs sm:text-sm font-bold px-6 py-3 rounded-xl border border-line transition-all"
+                  >
+                    <PlusCircle className="w-4 h-4 text-teal-official" />
+                    <span>Daftarkan Usaha Gratis</span>
+                  </Link>
+                </div>
               </div>
 
-              <h1 className="text-3xl sm:text-5xl font-extrabold text-ink leading-tight tracking-tight">
-                Mendorong Kemandirian & Pertumbuhan <span className="text-teal-official">UMKM Temon Wetan</span>
-              </h1>
+              {/* Kolom Kanan: Kartu Profil Visual & Highlight Resmi */}
+              <div className="lg:col-span-5">
+                <div className="bg-white rounded-3xl border border-[#D8E5EB] shadow-md hover:shadow-lg transition-all p-6 sm:p-7 space-y-5 relative overflow-hidden">
+                  {/* Dekorasi Aksen */}
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-teal-light/50 rounded-full blur-2xl pointer-events-none" />
 
-              <p className="text-sm sm:text-base text-muted leading-relaxed">
-                Platform etalase digital resmi yang dirancang untuk mendokumentasikan, mempromosikan, dan memperluas jangkauan pasar produk lokal warga Kalurahan Temon Wetan, Kapanewon Temon, Kabupaten Kulon Progo.
-              </p>
+                  {/* Header Kartu */}
+                  <div className="flex items-center gap-3 border-b border-line pb-4">
+                    <div className="w-12 h-12 rounded-2xl bg-teal-official text-white flex items-center justify-center shadow-xs shrink-0">
+                      <Building className="w-6 h-6 text-white" />
+                    </div>
+                    <div>
+                      <h3 className="text-base font-extrabold text-ink leading-tight">
+                        Pemerintah Kalurahan Temon Wetan
+                      </h3>
+                      <p className="text-xs text-muted flex items-center gap-1 mt-0.5">
+                        <MapPin className="w-3.5 h-3.5 text-gold-official shrink-0" />
+                        <span>Kapanewon Temon, Kulon Progo, DIY</span>
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* 3 Highlight Utama */}
+                  <div className="space-y-3">
+                    <div className="flex items-start gap-3 p-3 rounded-2xl bg-[#FBF7EE] border border-[#EFE5CD]">
+                      <div className="w-8 h-8 rounded-xl bg-gold-light text-gold-dark flex items-center justify-center shrink-0 mt-0.5">
+                        <MapPin className="w-4 h-4 text-gold-official" />
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-bold text-ink">7 Wilayah Pedukuhan</h4>
+                        <p className="text-[11px] text-muted leading-tight">
+                          Kaligondang, Gandri, Jogahan, Jatikontal, Kaliawen, Temon, Kaliwangan.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-3 rounded-2xl bg-[#E6F7FA] border border-[#C5EAF0]">
+                      <div className="w-8 h-8 rounded-xl bg-white text-teal-official flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                        <BadgeCheck className="w-4 h-4 text-teal-official" />
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-bold text-ink">Verifikasi Resmi Desa</h4>
+                        <p className="text-[11px] text-muted leading-tight">
+                          Seluruh usaha terdaftar ditinjau langsung oleh pengelola desa demi kenyamanan pembeli.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3 p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200">
+                      <div className="w-8 h-8 rounded-xl bg-white text-emerald-official flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                        <MessageCircle className="w-4 h-4 text-emerald-official" />
+                      </div>
+                      <div>
+                        <h4 className="text-xs font-bold text-ink">100% Langsung ke Penjual</h4>
+                        <p className="text-[11px] text-muted leading-tight">
+                          Pemesanan instan via WhatsApp tanpa potongan biaya perantara untuk pelaku usaha.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Footer Kartu */}
+                  <div className="pt-2 flex items-center justify-between text-[11px] text-muted font-medium border-t border-line">
+                    <span className="flex items-center gap-1 text-emerald-dark font-bold">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-official" />
+                      Platform Aktif & Terpadu
+                    </span>
+                    <span>Portal Resmi Desa</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>

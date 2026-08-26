@@ -12,6 +12,27 @@ export function formatRupiah(amount: number | null | undefined): string {
 }
 
 /**
+ * Format angka atau string angka dengan pemisah ribuan titik (.)
+ * Contoh: 10000 -> "10.000", "1500000" -> "1.500.000"
+ */
+export function formatThousandSeparator(value: number | string | null | undefined): string {
+  if (value === null || value === undefined || value === "") return "";
+  const cleaned = value.toString().replace(/\D/g, "");
+  if (!cleaned) return "";
+  return new Intl.NumberFormat("id-ID").format(Number(cleaned));
+}
+
+/**
+ * Parse string dengan pemisah ribuan menjadi angka murni
+ * Contoh: "10.000" -> 10000
+ */
+export function parseThousandSeparator(value: string | null | undefined): number {
+  if (!value) return 0;
+  const cleaned = value.replace(/\D/g, "");
+  return cleaned ? parseInt(cleaned, 10) : 0;
+}
+
+/**
  * Format tanggal dalam format bahasa Indonesia
  */
 export function formatDateIndo(date: Date | number | null | undefined): string {

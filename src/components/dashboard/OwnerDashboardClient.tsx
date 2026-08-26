@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { formatRupiah, formatDateIndo } from "@/lib/utils/format";
+import { formatRupiah, formatDateIndo, formatThousandSeparator } from "@/lib/utils/format";
 import { addProductAction, updateProductAvailabilityAction } from "@/domain/umkm/owner-actions";
 import { logoutAction } from "@/lib/auth/actions";
 import Link from "next/link";
@@ -39,6 +39,7 @@ export function OwnerDashboardClient({
   submissions,
 }: OwnerDashboardClientProps) {
   const [showAddModal, setShowAddModal] = useState(false);
+  const [modalPrice, setModalPrice] = useState("15.000");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState("");
 
@@ -349,15 +350,26 @@ export function OwnerDashboardClient({
 
                 <div className="space-y-1">
                   <label className="block text-xs font-bold uppercase text-[#0F242A]">
-                    Harga Satuan (Rp) *
+                    Harga Satuan (Rupiah) *
                   </label>
-                  <input
-                    type="number"
-                    name="priceAmount"
-                    required
-                    defaultValue={15000}
-                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
-                  />
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#53707B] pointer-events-none">
+                      Rp
+                    </span>
+                    <input
+                      type="text"
+                      name="priceAmount"
+                      inputMode="numeric"
+                      required
+                      value={modalPrice}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/\D/g, "");
+                        setModalPrice(raw ? formatThousandSeparator(raw) : "");
+                      }}
+                      placeholder="contoh: 15.000"
+                      className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl pl-10 pr-3 py-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                    />
+                  </div>
                 </div>
 
                 <div className="space-y-1">

@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { submitRegistrationAction, SubmitRegistrationData } from "@/domain/submissions/actions";
-import { formatRupiah } from "@/lib/utils/format";
+import { formatRupiah, formatThousandSeparator } from "@/lib/utils/format";
 import Link from "next/link";
 import {
   User,
@@ -577,19 +577,33 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                   <label className="block text-xs font-bold uppercase text-[#0F242A]">
                     Harga Satuan (Rupiah) *
                   </label>
-                  <input
-                    type="number"
-                    required
-                    value={formData.product.priceAmount}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        product: { ...formData.product, priceAmount: Number(e.target.value) },
-                      })
-                    }
-                    placeholder="contoh: 20000"
-                    className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
-                  />
+                  <div className="relative">
+                    <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-[#53707B] pointer-events-none">
+                      Rp
+                    </span>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      required
+                      value={
+                        formData.product.priceAmount
+                          ? formatThousandSeparator(formData.product.priceAmount)
+                          : ""
+                      }
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/\D/g, "");
+                        setFormData({
+                          ...formData,
+                          product: {
+                            ...formData.product,
+                            priceAmount: raw ? parseInt(raw, 10) : 0,
+                          },
+                        });
+                      }}
+                      placeholder="contoh: 20.000"
+                      className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl pl-10 pr-3 py-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
+                    />
+                  </div>
                 </div>
               </div>
 

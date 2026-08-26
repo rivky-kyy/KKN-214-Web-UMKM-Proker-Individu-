@@ -58,7 +58,8 @@ export async function addProductAction(formData: FormData) {
 
   const umkmId = formData.get("umkmId")?.toString();
   const name = formData.get("name")?.toString().trim();
-  const priceAmount = Number(formData.get("priceAmount")) || 0;
+  const priceAmount =
+    Number(formData.get("priceAmount")?.toString().replace(/\D/g, "")) || 0;
   const description = formData.get("description")?.toString().trim();
   const imageUrl = formData.get("imageUrl")?.toString().trim();
   const availability = (formData.get("availability")?.toString() ||

@@ -11,6 +11,7 @@ interface PaginationProps {
   onPageSizeChange: (pageSize: number) => void;
   pageSizeOptions?: number[];
   itemLabel?: string;
+  variant?: "top" | "bottom";
 }
 
 export function Pagination({
@@ -21,6 +22,7 @@ export function Pagination({
   onPageSizeChange,
   pageSizeOptions = [15, 30, 50, 100],
   itemLabel = "data",
+  variant = "top",
 }: PaginationProps) {
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
   const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
@@ -61,17 +63,22 @@ export function Pagination({
     return pages;
   };
 
+  const containerClasses =
+    variant === "top"
+      ? "flex flex-col sm:flex-row items-center justify-between gap-3 p-3 sm:py-2.5 sm:px-4 bg-[#F7FAFC] border border-[#D8E5EB] rounded-2xl"
+      : "flex flex-col sm:flex-row items-center justify-between gap-4 py-4 px-2 border-t border-[#D8E5EB] bg-white/50 rounded-b-2xl";
+
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-4 px-2 border-t border-[#D8E5EB] bg-white/50 rounded-b-2xl">
+    <div className={containerClasses}>
       {/* Kiri: Info Data & Selector Limit */}
-      <div className="flex flex-wrap items-center gap-3 text-xs text-[#53707B]">
+      <div className="flex flex-wrap items-center justify-between sm:justify-start w-full sm:w-auto gap-2.5 text-xs text-[#53707B]">
         <span>
           Menampilkan <strong className="text-[#00414F]">{startIndex}</strong> -{" "}
           <strong className="text-[#00414F]">{endIndex}</strong> dari{" "}
           <strong className="text-[#00414F]">{totalItems}</strong> {itemLabel}
         </span>
 
-        <div className="flex items-center gap-1.5 ml-0 sm:ml-2">
+        <div className="flex items-center gap-1.5 ml-auto sm:ml-2">
           <span className="text-[#53707B]">Tampilkan:</span>
           <select
             value={pageSize}
@@ -80,7 +87,7 @@ export function Pagination({
               onPageSizeChange(newSize);
               onPageChange(1); // Reset to page 1 on page size change
             }}
-            className="bg-white border border-[#D8E5EB] rounded-lg px-2.5 py-1 text-xs font-semibold text-[#00414F] focus:outline-none focus:border-[#008BA9] shadow-2xs"
+            className="bg-white border border-[#D8E5EB] rounded-lg px-2 py-1 text-xs font-semibold text-[#00414F] focus:outline-none focus:border-[#008BA9] shadow-2xs"
             aria-label="Pilih jumlah baris per halaman"
           >
             {pageSizeOptions.map((size) => (
@@ -94,13 +101,13 @@ export function Pagination({
 
       {/* Kanan: Navigasi Tombol Halaman */}
       {totalPages > 1 && (
-        <div className="flex items-center gap-1">
+        <div className="flex items-center justify-center w-full sm:w-auto gap-1">
           {/* Tombol Prev */}
           <button
             type="button"
             disabled={safeCurrentPage <= 1}
             onClick={() => onPageChange(safeCurrentPage - 1)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#D8E5EB] bg-white text-xs font-semibold text-[#0F242A] hover:bg-[#E6F7FA] hover:text-[#006A82] disabled:opacity-40 disabled:pointer-events-none transition-colors"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#D8E5EB] bg-white text-xs font-semibold text-[#0F242A] hover:bg-[#E6F7FA] hover:text-[#006A82] disabled:opacity-40 disabled:pointer-events-none transition-colors"
             aria-label="Halaman sebelumnya"
           >
             <ChevronLeft className="w-3.5 h-3.5" />
@@ -114,7 +121,7 @@ export function Pagination({
                 return (
                   <span
                     key={`ellipsis-${idx}`}
-                    className="px-2 py-1 text-xs text-[#53707B]"
+                    className="px-1.5 py-1 text-xs text-[#53707B]"
                   >
                     ...
                   </span>
@@ -127,7 +134,7 @@ export function Pagination({
                   key={p}
                   type="button"
                   onClick={() => onPageChange(p as number)}
-                  className={`min-w-8 h-8 px-2.5 rounded-lg text-xs font-bold transition-colors ${
+                  className={`min-w-7 h-7 sm:min-w-8 sm:h-8 px-2 rounded-lg text-xs font-bold transition-colors ${
                     isCurrent
                       ? "bg-[#008BA9] text-white shadow-2xs"
                       : "bg-white border border-[#D8E5EB] text-[#0F242A] hover:bg-[#E6F7FA] hover:text-[#006A82]"
@@ -146,7 +153,7 @@ export function Pagination({
             type="button"
             disabled={safeCurrentPage >= totalPages}
             onClick={() => onPageChange(safeCurrentPage + 1)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-[#D8E5EB] bg-white text-xs font-semibold text-[#0F242A] hover:bg-[#E6F7FA] hover:text-[#006A82] disabled:opacity-40 disabled:pointer-events-none transition-colors"
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#D8E5EB] bg-white text-xs font-semibold text-[#0F242A] hover:bg-[#E6F7FA] hover:text-[#006A82] disabled:opacity-40 disabled:pointer-events-none transition-colors"
             aria-label="Halaman selanjutnya"
           >
             <span className="hidden sm:inline">Berikutnya</span>

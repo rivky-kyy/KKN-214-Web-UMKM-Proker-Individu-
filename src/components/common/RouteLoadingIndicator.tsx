@@ -3,8 +3,8 @@
 import { useEffect, useState, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 
-// SVG Data URI: Logo Resmi Desa di Bagian Tengah + Cincin Loading Biru Berputar di Sekelilingnya
-const SPINNER_FAVICON_SVG = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%23006A82"/><stop offset="100%" stop-color="%23008BA9"/></linearGradient></defs><circle cx="16" cy="16" r="14" fill="none" stroke="%23D8E5EB" stroke-width="2.5"/><circle cx="16" cy="16" r="14" fill="none" stroke="%23008BA9" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="35 55"><animateTransform attributeName="transform" type="rotate" from="0 16 16" to="360 16 16" dur="0.8s" repeatCount="indefinite"/></circle><rect x="7" y="7" width="18" height="18" rx="5" fill="url(%23g)"/><path d="M9.5 13.5 L16 9.5 L22.5 13.5 L22.5 15.5 L9.5 15.5 Z" fill="%23FFFFFF"/><rect x="11" y="16" width="2" height="4.5" rx="0.5" fill="%23FFFFFF"/><rect x="15" y="16" width="2" height="4.5" rx="0.5" fill="%23F5B544"/><rect x="19" y="16" width="2" height="4.5" rx="0.5" fill="%23FFFFFF"/><rect x="9.5" y="21" width="13" height="1.5" rx="0.5" fill="%23FFFFFF"/></svg>`;
+// SVG Data URI: Logo Resmi Desa di Bagian Tengah + Cincin Loading Halus di Sekelilingnya (1.8px)
+const SPINNER_FAVICON_SVG = `data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="%23006A82"/><stop offset="100%" stop-color="%23008BA9"/></linearGradient></defs><circle cx="16" cy="16" r="14.5" fill="none" stroke="%23E2EDF2" stroke-width="1.8"/><circle cx="16" cy="16" r="14.5" fill="none" stroke="%23008BA9" stroke-width="2" stroke-linecap="round" stroke-dasharray="32 60"><animateTransform attributeName="transform" type="rotate" from="0 16 16" to="360 16 16" dur="0.9s" repeatCount="indefinite"/></circle><rect x="7" y="7" width="18" height="18" rx="4.5" fill="url(%23g)"/><path d="M9.5 13.5 L16 9.5 L22.5 13.5 L22.5 15.5 L9.5 15.5 Z" fill="%23FFFFFF"/><rect x="11" y="16" width="2" height="4.5" rx="0.5" fill="%23FFFFFF"/><rect x="15" y="16" width="2" height="4.5" rx="0.5" fill="%23F5B544"/><rect x="19" y="16" width="2" height="4.5" rx="0.5" fill="%23FFFFFF"/><rect x="9.5" y="21" width="13" height="1.5" rx="0.5" fill="%23FFFFFF"/></svg>`;
 
 export function RouteLoadingIndicator() {
   const pathname = usePathname();
@@ -31,30 +31,35 @@ export function RouteLoadingIndicator() {
 
   const startLoading = () => {
     setIsLoading(true);
-    setProgress(15);
+    setProgress(25);
     setTabFavicon(SPINNER_FAVICON_SVG);
 
     if (progressTimerRef.current) clearInterval(progressTimerRef.current);
 
+    // Animasi perayapan halus asimtotik (smooth continuous curve)
     progressTimerRef.current = setInterval(() => {
       setProgress((prev) => {
-        if (prev >= 85) {
-          return prev;
+        if (prev >= 82) {
+          return prev + 0.3;
         }
-        return prev + Math.floor(Math.random() * 15) + 5;
+        return prev + (85 - prev) * 0.15;
       });
-    }, 200);
+    }, 180);
   };
 
   const stopLoading = () => {
     if (progressTimerRef.current) clearInterval(progressTimerRef.current);
     setProgress(100);
 
-    setTimeout(() => {
+    const fadeTimer = setTimeout(() => {
       setIsLoading(false);
-      setProgress(0);
-      setTabFavicon("/icon.svg");
-    }, 250);
+      setTimeout(() => {
+        setProgress(0);
+        setTabFavicon("/icon.svg");
+      }, 200);
+    }, 280);
+
+    return () => clearTimeout(fadeTimer);
   };
 
   // Deteksi ketika navigasi selesai (Pathname atau SearchParams berubah)
@@ -109,15 +114,19 @@ export function RouteLoadingIndicator() {
   return (
     <div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 z-[99999] h-[3px] bg-transparent pointer-events-none transition-opacity duration-300"
+      className="fixed top-0 left-0 right-0 z-[99999] h-[2px] bg-transparent pointer-events-none transition-opacity duration-300 ease-out"
       style={{ opacity: isLoading ? 1 : 0 }}
     >
       <div
-        className="h-full bg-gradient-to-r from-[#008BA9] via-[#00BA88] to-[#D08E0D] shadow-[0_0_12px_rgba(0,139,169,0.9),0_0_6px_rgba(208,142,13,0.8)] transition-all duration-200 ease-out"
+        className="h-full bg-[#008BA9] relative shadow-[0_0_8px_rgba(0,139,169,0.35)]"
         style={{
           width: `${progress}%`,
+          transition: "width 400ms cubic-bezier(0.16, 1, 0.3, 1)",
         }}
-      />
+      >
+        {/* Subtle head shimmer / soft glow tip */}
+        <div className="absolute right-0 top-0 bottom-0 w-16 bg-gradient-to-r from-transparent via-white/30 to-white/80 opacity-90" />
+      </div>
     </div>
   );
 }

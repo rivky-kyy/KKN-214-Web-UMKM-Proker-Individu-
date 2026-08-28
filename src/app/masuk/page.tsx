@@ -70,36 +70,7 @@ export default async function LoginPage({
             {/* Form Login */}
             <LoginForm />
 
-            {/* Quick Demo Logins Box (Memudahkan Uji Coba) */}
-            <div className="pt-4 border-t border-line space-y-2.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-ink">
-                <Sparkles className="w-3.5 h-3.5 text-gold-official" />
-                <span>Akses Cepat Mode Uji Coba Demo:</span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2">
-                <form action={quickDemoLoginAction.bind(null, "owner")}>
-                  <button
-                    type="submit"
-                    className="w-full py-2 px-3 rounded-xl bg-teal-light hover:bg-teal-official hover:text-white text-teal-dark text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
-                  >
-                    <Store className="w-3.5 h-3.5" />
-                    <span>Pemilik UMKM</span>
-                  </button>
-                </form>
-
-                <form action={quickDemoLoginAction.bind(null, "admin")}>
-                  <button
-                    type="submit"
-                    className="w-full py-2 px-3 rounded-xl bg-surface-muted hover:bg-teal-official hover:text-white text-ink text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
-                  >
-                    <ShieldCheck className="w-3.5 h-3.5" />
-                    <span>Admin Desa</span>
-                  </button>
-                </form>
-              </div>
-            </div>
-
+        
             {/* Belum punya usaha? */}
             <div className="text-center text-xs text-muted">
               Belum mendaftarkan UMKM Anda?{" "}

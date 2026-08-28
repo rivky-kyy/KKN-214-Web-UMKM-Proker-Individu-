@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ShieldCheck, User, Mail, Phone, KeyRound, Eye, EyeOff, Sparkles, AlertCircle } from "lucide-react";
+import { ShieldCheck, User, Mail, Phone, KeyRound, Eye, EyeOff, Sparkles, AlertCircle, Loader2 } from "lucide-react";
 import { createInitialSuperadminAction } from "@/domain/admin-management/actions";
 
 export function FirstAdminSetupForm() {
@@ -165,10 +165,19 @@ export function FirstAdminSetupForm() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-3.5 bg-teal-official hover:bg-teal-dark text-white font-bold rounded-xl text-sm shadow-md transition-colors mt-2 disabled:opacity-50 flex items-center justify-center gap-2"
+          className="w-full py-3.5 bg-teal-official hover:bg-teal-dark text-white font-bold rounded-xl text-sm shadow-md transition-colors mt-2 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
-          <ShieldCheck className="w-4 h-4" />
-          <span>{isSubmitting ? "Menyimpan & Menyiapkan Sistem..." : "Inisialisasi & Buat Akun Desa"}</span>
+          {isSubmitting ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" />
+              <span>Menyimpan & Menyiapkan Sistem...</span>
+            </>
+          ) : (
+            <>
+              <ShieldCheck className="w-4 h-4" />
+              <span>Inisialisasi & Buat Akun Desa</span>
+            </>
+          )}
         </button>
       </form>
     </div>

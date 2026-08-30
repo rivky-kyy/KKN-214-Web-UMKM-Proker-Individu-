@@ -11,6 +11,7 @@ import {
   DayScheduleInput,
 } from "@/domain/umkm/owner-actions";
 import { logoutAction } from "@/lib/auth/actions";
+import { ImageUploadPicker } from "@/components/common/ImageUploadPicker";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -95,6 +96,8 @@ export function OwnerDashboardClient({
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [modalError, setModalError] = useState("");
+  const [addProductImage, setAddProductImage] = useState("");
+  const [editProductImage, setEditProductImage] = useState("");
 
   // Handler Tambah Produk
   const handleAddProduct = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -110,6 +113,7 @@ export function OwnerDashboardClient({
     } else {
       setShowAddModal(false);
       setModalPrice("15.000");
+      setAddProductImage("");
     }
   };
 
@@ -119,6 +123,7 @@ export function OwnerDashboardClient({
     setEditPriceDisplay(
       prod.priceAmount ? formatThousandSeparator(prod.priceAmount) : ""
     );
+    setEditProductImage(prod.imageUrl || "");
     setModalError("");
   };
 
@@ -137,6 +142,7 @@ export function OwnerDashboardClient({
       setModalError(res.error);
     } else {
       setEditingProduct(null);
+      setEditProductImage("");
     }
   };
 
@@ -588,14 +594,12 @@ export function OwnerDashboardClient({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
-                    URL Foto Produk (Opsional)
-                  </label>
-                  <input
-                    type="url"
-                    name="imageUrl"
-                    placeholder="https://..."
-                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  <input type="hidden" name="imageUrl" value={addProductImage} />
+                  <ImageUploadPicker
+                    label="Foto Produk (Dari Galeri / Kamera HP)"
+                    value={addProductImage}
+                    onChange={setAddProductImage}
+                    helperText="Pilih foto produk langsung dari Galeri HP atau jepret kamera."
                   />
                 </div>
 
@@ -723,15 +727,12 @@ export function OwnerDashboardClient({
                 </div>
 
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
-                    URL Foto Produk (Opsional)
-                  </label>
-                  <input
-                    type="url"
-                    name="imageUrl"
-                    defaultValue={editingProduct.imageUrl || ""}
-                    placeholder="https://..."
-                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  <input type="hidden" name="imageUrl" value={editProductImage} />
+                  <ImageUploadPicker
+                    label="Foto Produk (Dari Galeri / Kamera HP)"
+                    value={editProductImage}
+                    onChange={setEditProductImage}
+                    helperText="Pilih foto baru dari Galeri HP untuk mengganti foto lama."
                   />
                 </div>
 

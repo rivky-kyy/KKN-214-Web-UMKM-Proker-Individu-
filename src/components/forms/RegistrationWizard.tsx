@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import Image from "next/image";
 import { submitRegistrationAction, SubmitRegistrationData } from "@/domain/submissions/actions";
 import { formatRupiah, formatThousandSeparator } from "@/lib/utils/format";
+import { ImageUploadPicker } from "@/components/common/ImageUploadPicker";
 import Link from "next/link";
 import {
   User,
@@ -674,6 +676,21 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                   className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                 />
               </div>
+
+              {/* Upload Foto Produk Pertama dari Galeri / Kamera */}
+              <div className="pt-2">
+                <ImageUploadPicker
+                  label="Foto Produk Unggulan (Opsional / Dari Galeri)"
+                  value={formData.product.imageUrl}
+                  onChange={(uploadedUrl) =>
+                    setFormData({
+                      ...formData,
+                      product: { ...formData.product, imageUrl: uploadedUrl },
+                    })
+                  }
+                  helperText="Warga cukup memilih foto produk dari Galeri HP atau jepret langsung lewat kamera."
+                />
+              </div>
             </div>
           </div>
         )}
@@ -712,10 +729,23 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                 </div>
               </div>
 
-              <div>
-                <span className="text-xs text-[#53707B] block">Produk Pertama:</span>
-                <strong>{formData.product.name}</strong> —{" "}
-                <span className="text-[#D08E0D] font-bold">{formatRupiah(formData.product.priceAmount)}</span>
+              <div className="flex items-center gap-4">
+                {formData.product.imageUrl && (
+                  <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-gray-100 border border-[#D8E5EB] shrink-0">
+                    <Image
+                      src={formData.product.imageUrl}
+                      alt={formData.product.name}
+                      fill
+                      className="object-cover"
+                      sizes="56px"
+                    />
+                  </div>
+                )}
+                <div>
+                  <span className="text-xs text-[#53707B] block">Produk Pertama:</span>
+                  <strong>{formData.product.name}</strong> —{" "}
+                  <span className="text-[#D08E0D] font-bold">{formatRupiah(formData.product.priceAmount)}</span>
+                </div>
               </div>
             </div>
 

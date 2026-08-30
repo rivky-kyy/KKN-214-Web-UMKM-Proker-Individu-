@@ -59,34 +59,6 @@ export async function loginAction(formData: FormData): Promise<void> {
   );
 }
 
-/** Action demo cepat untuk evaluasi. */
-export async function quickDemoLoginAction(
-  role: "owner" | "admin" | "superadmin"
-): Promise<void> {
-  const emailMap = {
-    owner: "siti@umkm.id",
-    admin: "admin@temonwetan.desa.id",
-    superadmin: "superadmin@temonwetan.desa.id",
-  };
-  const users = await readRows("users");
-  const user = users.find((candidate) => candidate.email === emailMap[role]);
-  if (!user) {
-    redirect("/masuk?error=" + encodeURIComponent("Akun demo belum tersedia di spreadsheet."));
-  }
-
-  await setSessionCookie({
-    userId: user.id,
-    fullName: user.fullName,
-    email: user.email,
-    role: user.role,
-  });
-  redirect(
-    user.role === "admin" || user.role === "superadmin"
-      ? "/dashboard/admin"
-      : "/dashboard/pemilik"
-  );
-}
-
 export async function logoutAction(): Promise<void> {
   await clearSessionCookie();
   redirect("/masuk");

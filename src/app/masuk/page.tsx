@@ -1,14 +1,13 @@
 import { Header } from "@/components/public/Header";
 import { Footer } from "@/components/public/Footer";
 import { MobileBottomNav } from "@/components/public/MobileBottomNav";
-import { quickDemoLoginAction } from "@/lib/auth/actions";
 import { getSession } from "@/lib/auth/session";
 import { LoginForm } from "@/components/forms/LoginForm";
 import { FirstAdminSetupForm } from "@/components/forms/FirstAdminSetupForm";
 import { checkHasAdminUser } from "@/domain/admin-management/actions";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { Store, ShieldCheck, Lock, Sparkles } from "lucide-react";
+import { Lock } from "lucide-react";
 
 export const metadata = {
   title: "Masuk ke Akun — Etalase UMKM Desa Temon Wetan",
@@ -70,9 +69,8 @@ export default async function LoginPage({
             {/* Form Login */}
             <LoginForm />
 
-        
             {/* Belum punya usaha? */}
-            <div className="text-center text-xs text-muted">
+            <div className="pt-4 border-t border-line text-center text-xs text-muted">
               Belum mendaftarkan UMKM Anda?{" "}
               <Link href="/daftar" className="font-bold text-teal-official hover:underline">
                 Daftarkan Usaha Sekarang

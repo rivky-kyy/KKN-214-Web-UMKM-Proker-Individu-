@@ -30,6 +30,7 @@ import {
   Trash2,
   Calendar,
   Settings,
+  Loader2,
 } from "lucide-react";
 
 const DAY_NAMES = [
@@ -52,14 +53,16 @@ interface OwnerDashboardClientProps {
   umkm: any | null;
   products: any[];
   submissions: any[];
+  categories?: any[];
   businessHours?: any[];
 }
 
 export function OwnerDashboardClient({
   user,
   umkm,
-  products,
-  submissions,
+  products = [],
+  submissions = [],
+  categories = [],
   businessHours = [],
 }: OwnerDashboardClientProps) {
   // Modal Tambah Produk
@@ -75,7 +78,7 @@ export function OwnerDashboardClient({
 
   // Inisialisasi State Jam Operasional (7 Hari: Senin=1 .. Sabtu=6, Minggu=0)
   const initialHours: DayScheduleInput[] = [1, 2, 3, 4, 5, 6, 0].map((day) => {
-    const existing = businessHours.find((h) => h.dayOfWeek === day);
+    const existing = businessHours.find((h) => Number(h.dayOfWeek) === day);
     if (existing) {
       return {
         dayOfWeek: day,
@@ -98,6 +101,8 @@ export function OwnerDashboardClient({
   const [modalError, setModalError] = useState("");
   const [addProductImage, setAddProductImage] = useState("");
   const [editProductImage, setEditProductImage] = useState("");
+  const [productToDelete, setProductToDelete] = useState<any | null>(null);
+  const [deleteError, setDeleteError] = useState("");
 
   // Handler Tambah Produk
   const handleAddProduct = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -146,23 +151,18 @@ export function OwnerDashboardClient({
     }
   };
 
-  // Handler Hapus Produk
-  const handleDeleteProduct = async (productId: string, productName: string) => {
-    if (!umkm) return;
-    if (
-      !confirm(
-        `Apakah Anda yakin ingin menghapus produk "${productName}" dari etalase?`
-      )
-    ) {
-      return;
-    }
-
+  // Handler Konfirmasi Hapus Produk Modern
+  const handleConfirmDeleteProduct = async () => {
+    if (!productToDelete || !umkm) return;
     setIsSubmitting(true);
-    const res = await deleteProductAction(productId, umkm.id);
+    setDeleteError("");
+    const res = await deleteProductAction(productToDelete.id, umkm.id);
     setIsSubmitting(false);
 
     if (res?.error) {
-      alert(res.error);
+      setDeleteError(res.error);
+    } else {
+      setProductToDelete(null);
     }
   };
 
@@ -440,7 +440,10 @@ export function OwnerDashboardClient({
                           </button>
                           <button
                             type="button"
-                            onClick={() => handleDeleteProduct(prod.id, prod.name)}
+                            onClick={() => {
+                              setProductToDelete(prod);
+                              setDeleteError("");
+                            }}
                             className="p-1.5 rounded-lg bg-white hover:bg-red-50 text-red-600 border border-[#D8E5EB] transition-colors"
                             title="Hapus Produk"
                           >
@@ -931,6 +934,106 @@ export function OwnerDashboardClient({
                   </button>
                 </div>
               </form>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 4: Konfirmasi Hapus Produk Modern & Elegan */}
+      {productToDelete && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-4 flex items-center justify-center animate-in fade-in duration-200">
+          <div className="relative bg-white rounded-3xl border border-[#D8E5EB] max-w-md w-full p-6 sm:p-7 shadow-2xl space-y-5">
+            {/* Tombol Tutup X */}
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={() => setProductToDelete(null)}
+              className="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#F7FAFC] hover:bg-[#EDF4F7] flex items-center justify-center text-[#53707B] hover:text-[#0F242A] font-bold text-sm transition-colors disabled:opacity-50"
+              aria-label="Tutup jendela konfirmasi"
+            >
+              ✕
+            </button>
+
+            {/* Header & Icon */}
+            <div className="text-center space-y-2 pt-1">
+              <div className="w-14 h-14 rounded-2xl bg-red-50 border border-red-100 text-red-600 flex items-center justify-center mx-auto shadow-2xs">
+                <Trash2 className="w-7 h-7" />
+              </div>
+              <h3 className="text-lg sm:text-xl font-bold text-[#0F242A]">
+                Hapus Produk dari Etalase?
+              </h3>
+              <p className="text-xs text-[#53707B] leading-relaxed max-w-xs mx-auto">
+                Produk ini akan dihapus secara permanen dari etalase publik dan tidak dapat dilihat lagi oleh pembeli.
+              </p>
+            </div>
+
+            {/* Error Message jika ada */}
+            {deleteError && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-semibold flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{deleteError}</span>
+              </div>
+            )}
+
+            {/* Card Preview Produk yang akan Dihapus */}
+            <div className="p-3.5 rounded-2xl bg-[#F7FAFC] border border-[#D8E5EB] flex items-center gap-3.5">
+              <div className="relative w-14 h-14 rounded-xl bg-[#E6F7FA] overflow-hidden shrink-0 border border-[#D8E5EB]">
+                <Image
+                  src={
+                    productToDelete.imageUrl ||
+                    "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&auto=format&fit=crop&q=80"
+                  }
+                  alt={productToDelete.name}
+                  fill
+                  className="object-cover"
+                  sizes="56px"
+                />
+              </div>
+
+              <div className="flex-1 min-w-0">
+                <h4 className="text-sm font-bold text-[#0F242A] truncate">
+                  {productToDelete.name}
+                </h4>
+                <p className="text-xs font-extrabold text-[#D08E0D]">
+                  {formatRupiah(productToDelete.priceAmount)}
+                </p>
+                {productToDelete.description && (
+                  <p className="text-[11px] text-[#53707B] truncate">
+                    {productToDelete.description}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Tombol Aksi */}
+            <div className="pt-2 flex items-center gap-3">
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => setProductToDelete(null)}
+                className="flex-1 py-2.5 px-4 rounded-xl border border-[#D8E5EB] bg-white hover:bg-[#F7FAFC] text-xs font-bold text-[#0F242A] transition-colors disabled:opacity-50"
+              >
+                Batal
+              </button>
+
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={handleConfirmDeleteProduct}
+                className="flex-1 py-2.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-xs transition-colors flex items-center justify-center gap-1.5 disabled:opacity-50"
+              >
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Menghapus...</span>
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Ya, Hapus Produk</span>
+                  </>
+                )}
+              </button>
             </div>
           </div>
         </div>

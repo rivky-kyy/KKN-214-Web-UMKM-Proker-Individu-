@@ -29,6 +29,7 @@ data.db
 # File kredensial service account tidak boleh masuk repository
 *service-account*.json
 credentials*.json
+spreadsheet/backup-*.json
 
 # Debug logs
 npm-debug.log*

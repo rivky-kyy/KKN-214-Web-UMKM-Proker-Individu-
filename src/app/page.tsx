@@ -2,23 +2,24 @@ import Link from "next/link";
 import { Header } from "@/components/public/Header";
 import { Footer } from "@/components/public/Footer";
 import { MobileBottomNav } from "@/components/public/MobileBottomNav";
-import { UmkmCard } from "@/components/public/UmkmCard";
-import { CategoryChips } from "@/components/public/CategoryChips";
 import { getPublicUmkmList } from "@/domain/umkm/queries";
 import { getActiveCategories } from "@/domain/categories/queries";
 import {
   Search,
-  ArrowRight,
-  ShieldCheck,
-  PhoneCall,
+  MapPin,
   Sparkles,
-  ChevronRight,
-  ShoppingBag,
   Store,
-  MapPin
+  ShoppingBag,
+  ChevronRight,
+  PhoneCall,
+  ShieldCheck,
+  Utensils,
+  ShoppingBasket,
+  Gift,
+  Wrench
 } from "lucide-react";
 
-export const revalidate = 60; // ISR revalidate setiap 60 detik
+export const revalidate = 60;
 
 export default async function HomePage() {
   const [umkmList, categories] = await Promise.all([
@@ -27,230 +28,226 @@ export default async function HomePage() {
   ]);
 
   return (
-    <div className="flex flex-col min-h-screen bg-slate-50/50">
+    <div className="flex flex-col min-h-screen bg-slate-100 font-sans">
       <Header />
 
-      <main className="flex-1">
-        {/* Section 1: Hero Banner & Quick Search */}
-        <section className="relative bg-gradient-to-b from-teal-official/10 via-teal-light/40 to-surface border-b border-line pt-10 pb-16 lg:pt-16 lg:pb-24 overflow-hidden">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="max-w-3xl mx-auto text-center space-y-6">
-              {/* Eyebrow badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-light text-teal-dark border border-teal-official/20 text-xs sm:text-sm font-bold shadow-xs">
-                <Sparkles className="w-4 h-4 text-teal-official" />
-                <span>ETALASE DIGITAL RESMI DESA TEMON WETAN</span>
-              </div>
+      <main className="flex-1 pb-16">
+        {/* ================= 1. HERO BANNER ALA GOFOOD ================= */}
+        <section className="bg-gradient-to-br from-teal-800 via-teal-700 to-teal-900 text-white pt-8 pb-16 px-4 sm:px-6 rounded-b-[2.5rem] shadow-xl relative overflow-hidden">
+          {/* Accent decoration background */}
+          <div className="absolute -top-10 -right-10 w-64 h-64 bg-teal-500/20 rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-10 w-48 h-48 bg-emerald-400/10 rounded-full blur-2xl pointer-events-none" />
 
-              {/* H1 Title */}
-              <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-ink tracking-tight leading-[1.15]">
-                Dukung Usaha Warga, <br className="hidden sm:inline" />
-                <span className="text-teal-official">Beli Produk Langsung dari Desa</span>
-              </h1>
-
-              {/* Subtitle */}
-              <p className="text-base sm:text-lg text-muted leading-relaxed max-w-2xl mx-auto">
-                Temukan aneka kuliner khas, produk olahan pertanian, kerajinan tangan, dan aneka jasa warga langsung dari para pelaku UMKM Kalurahan Temon Wetan.
-              </p>
-
-              {/* Search Bar Form (Desain ala Food Delivery Search Bar) */}
-              <div className="pt-2 max-w-2xl mx-auto">
-                <form
-                  action="/jelajahi"
-                  method="GET"
-                  className="bg-white p-2 sm:p-2.5 rounded-2xl sm:rounded-3xl border border-line shadow-lg hover:border-teal-official transition-all flex flex-col sm:flex-row items-center gap-2"
-                >
-                  <div className="flex items-center gap-3 w-full px-3 py-2">
-                    <Search className="w-5 h-5 text-teal-official shrink-0" />
-                    <input
-                      type="text"
-                      name="q"
-                      placeholder="Cari geblek, keripik pisang, batik, atau warung..."
-                      className="w-full bg-transparent text-sm sm:text-base text-ink placeholder:text-muted focus:outline-none"
-                    />
-                  </div>
-                  <button
-                    type="submit"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-teal-official hover:bg-teal-dark text-white px-6 py-3.5 rounded-xl sm:rounded-2xl text-sm font-bold shadow-sm transition-all shrink-0"
-                  >
-                    <span>Cari Sekarang</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </form>
-              </div>
-
-              {/* Metric stats counter */}
-              <div className="pt-4 flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm text-muted">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-official" />
-                  <span>100% Usaha Terverifikasi Desa</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <PhoneCall className="w-4 h-4 text-teal-official" />
-                  <span>Kontak WhatsApp Direct Penjual</span>
-                </div>
-              </div>
+          <div className="max-w-4xl mx-auto text-center space-y-5 relative z-10">
+            {/* Location Pill Badge */}
+            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-white/20 text-teal-100 shadow-xs">
+              <MapPin className="w-4 h-4 text-emerald-300" />
+              <span>Kalurahan Temon Wetan, Kulon Progo</span>
             </div>
-          </div>
-        </section>
 
-        {/* Section 2: Kategori Pilihan */}
-        <section className="py-10 border-b border-line bg-white">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl sm:text-2xl font-bold text-ink">
-                Pilih Berdasarkan Kategori
-              </h2>
-              <Link
-                href="/jelajahi"
-                className="text-xs sm:text-sm font-bold text-teal-official hover:underline flex items-center gap-1"
+            {/* Headline */}
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
+              Mau Pesan Apa Hari Ini di <br className="hidden sm:inline" />
+              <span className="text-amber-300">Temon Wetan?</span>
+            </h1>
+
+            <p className="text-xs sm:text-base text-teal-100 max-w-xl mx-auto leading-relaxed">
+              Jelajahi jajanan khas, kuliner lokal, hasil tani, dan jasa warga. Pesan langsung via WhatsApp tanpa perantara.
+            </p>
+
+            {/* Search Bar ala GoFood / ShopeeFood */}
+            <div className="pt-2 max-w-2xl mx-auto">
+              <form
+                action="/jelajahi"
+                method="GET"
+                className="bg-white rounded-2xl sm:rounded-3xl p-2 shadow-2xl border border-slate-100 flex flex-col sm:flex-row items-center gap-2"
               >
-                <span>Lihat Semua</span>
-                <ChevronRight className="w-4 h-4" />
-              </Link>
+                <div className="flex items-center gap-3 w-full px-3 py-2">
+                  <Search className="w-5 h-5 text-slate-400 shrink-0" />
+                  <input
+                    type="text"
+                    name="q"
+                    placeholder="Cari geblek, keripik pisang, warung, atau batik..."
+                    className="w-full bg-transparent text-sm sm:text-base text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white px-7 py-3.5 rounded-xl sm:rounded-2xl font-extrabold text-sm transition-all shadow-md shrink-0 flex items-center justify-center gap-2"
+                >
+                  <span>Cari Produk</span>
+                </button>
+              </form>
             </div>
-            <CategoryChips categories={categories} />
+
+            {/* Trust Badges */}
+            <div className="pt-3 flex flex-wrap items-center justify-center gap-6 text-xs text-teal-100/90 font-medium">
+              <div className="flex items-center gap-1.5">
+                <ShieldCheck className="w-4 h-4 text-emerald-300" />
+                <span>200+ UMKM Warga</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <PhoneCall className="w-4 h-4 text-amber-300" />
+                <span>Langsung WA Penjual</span>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* SECTION TAMBAHAN: Banner Promo Promo/Highlight ala GoFood */}
-        <section className="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-amber-500 via-gold-official to-amber-600 text-white p-6 sm:p-10 shadow-md flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="space-y-2 text-center md:text-left z-10">
-              <span className="bg-white/20 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
-                Produk Lokal Unggulan
+        {/* ================= 2. CATEGORY CHIPS / BUBBLES ================= */}
+        <section className="max-w-5xl mx-auto px-4 -mt-8 relative z-20">
+          <div className="bg-white rounded-2xl p-3 sm:p-4 shadow-lg border border-slate-100 flex items-center justify-around gap-2 overflow-x-auto scrollbar-none">
+            <Link
+              href="/jelajahi"
+              className="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 transition-all shrink-0 group min-w-[68px]"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl group-hover:scale-110 transition-transform shadow-xs">
+                <Utensils className="w-6 h-6" />
+              </div>
+              <span className="text-xs font-bold text-slate-700">Kuliner</span>
+            </Link>
+
+            <Link
+              href="/jelajahi"
+              className="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 transition-all shrink-0 group min-w-[68px]"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl group-hover:scale-110 transition-transform shadow-xs">
+                <ShoppingBasket className="w-6 h-6" />
+              </div>
+              <span className="text-xs font-bold text-slate-700">Oleh-Oleh</span>
+            </Link>
+
+            <Link
+              href="/jelajahi"
+              className="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 transition-all shrink-0 group min-w-[68px]"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-teal-100 text-teal-600 flex items-center justify-center text-xl group-hover:scale-110 transition-transform shadow-xs">
+                <Gift className="w-6 h-6" />
+              </div>
+              <span className="text-xs font-bold text-slate-700">Kerajinan</span>
+            </Link>
+
+            <Link
+              href="/jelajahi"
+              className="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-slate-50 transition-all shrink-0 group min-w-[68px]"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-blue-100 text-blue-600 flex items-center justify-center text-xl group-hover:scale-110 transition-transform shadow-xs">
+                <Wrench className="w-6 h-6" />
+              </div>
+              <span className="text-xs font-bold text-slate-700">Jasa Desa</span>
+            </Link>
+          </div>
+        </section>
+
+        {/* ================= 3. PROMO BANNER BANNER HIGHLIGHT ================= */}
+        <section className="max-w-5xl mx-auto px-4 mt-8">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-amber-500 to-amber-600 text-white p-6 sm:p-8 shadow-md flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="space-y-2 text-center sm:text-left z-10">
+              <span className="bg-white/20 text-[10px] sm:text-xs font-black px-3 py-1 rounded-full uppercase tracking-wider">
+                Produk Unggulan Desa
               </span>
-              <h3 className="text-2xl sm:text-3xl font-black">
-                Beli Langsung dari 200+ Usaha Warga Desa
-              </h3>
-              <p className="text-xs sm:text-sm text-amber-100 max-w-lg">
-                Nikmati olahan khas dari 7 pedukuhan di Kalurahan Temon Wetan. Pesan gampang tanpa biaya tambahan!
+              <h2 className="text-xl sm:text-3xl font-black leading-tight">
+                Dukung 200+ UMKM Warga Temon Wetan
+              </h2>
+              <p className="text-xs sm:text-sm text-amber-100 max-w-md">
+                Hubungi penjual langsung via WhatsApp. Bebas komisi dan biaya perantara!
               </p>
             </div>
             <div className="shrink-0 z-10">
               <Link
                 href="/jelajahi"
-                className="bg-white text-amber-700 hover:bg-amber-50 font-bold px-6 py-3.5 rounded-2xl shadow-sm transition-all inline-flex items-center gap-2 text-sm"
+                className="bg-white text-amber-700 font-extrabold px-6 py-3 rounded-2xl shadow-md hover:bg-amber-50 transition-all inline-flex items-center gap-2 text-xs sm:text-sm"
               >
                 <ShoppingBag className="w-4 h-4 text-amber-600" />
-                <span>Jelajahi Katalog</span>
+                <span>Lihat Semua Produk</span>
               </Link>
             </div>
           </div>
         </section>
 
-        {/* Section 3: Katalog Usaha & Produk Warga Desa */}
-        <section className="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
+        {/* ================= 4. KATALOG UMKM (CARD STYLE SHOPEE FOOD) ================= */}
+        <section className="max-w-5xl mx-auto px-4 mt-10 space-y-6">
+          <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-gold-official">
-                Katalog Warga Desa
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-ink mt-1">
-                Etalase Usaha & Produk Temon Wetan
-              </h2>
-              <p className="text-sm text-muted mt-1">
-                Temukan aneka usaha lokal dan produk olahan warga dari seluruh dusun di Desa Temon Wetan. Hubungi langsung penjual tanpa perantara.
-              </p>
+              <h3 className="text-lg sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+                <span>Pilihan UMKM Terpopuler</span>
+                <Sparkles className="w-5 h-5 text-amber-500" />
+              </h3>
+              <p className="text-xs text-slate-500">Produk lokal asli dari 7 pedukuhan</p>
             </div>
             <Link
               href="/jelajahi"
-              className="inline-flex items-center gap-2 text-sm font-bold text-teal-official hover:text-white py-2.5 px-4 rounded-xl bg-teal-light hover:bg-teal-official transition-all self-start sm:self-auto shadow-xs"
+              className="text-xs sm:text-sm font-bold text-teal-700 hover:underline flex items-center gap-1"
             >
-              <span>Jelajahi Semua & Filter Dusun</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Lihat Semua</span>
+              <ChevronRight className="w-4 h-4" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+          {/* Grid UMKM Card */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
             {umkmList.map((item) => (
-              <UmkmCard
+              <div
                 key={item.id}
-                slug={item.slug}
-                name={item.name}
-                summary={item.summary}
-                coverImage={item.coverImage}
-                logoImage={item.logoImage}
-                categoryName={item.categoryName}
-                locationHamlet={item.locationHamlet}
-                locationVillage={item.locationVillage}
-                totalProducts={item.totalProducts}
-                featured={false}
-              />
-            ))}
-          </div>
-        </section>
-
-        {/* Section 5: Cara Menggunakan (3 Langkah Sederhana) */}
-        <section id="tentang" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-12 space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-gold-official">
-              Mudah & Praktis
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-ink">
-              Cara Berbelanja di Etalase Desa
-            </h2>
-            <p className="text-sm text-muted">
-              Tidak perlu repot membuat akun. Cukup tiga langkah sederhana untuk terhubung langsung dengan penjual.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <div className="bg-white p-6 rounded-2xl border border-line shadow-xs text-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-teal-light text-teal-official font-extrabold text-lg flex items-center justify-center mx-auto">
-                1
-              </div>
-              <h3 className="text-lg font-bold text-ink">Temukan Usaha & Produk</h3>
-              <p className="text-sm text-muted leading-relaxed">
-                Jelajahi etalase berdasarkan nama, kategori, atau wilayah dusun yang ada di desa.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-line shadow-xs text-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-teal-light text-teal-official font-extrabold text-lg flex items-center justify-center mx-auto">
-                2
-              </div>
-              <h3 className="text-lg font-bold text-ink">Lihat Detail & Harga</h3>
-              <p className="text-sm text-muted leading-relaxed">
-                Periksa ketersediaan produk, deskripsi usaha, foto produk, dan jam operasional toko.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-line shadow-xs text-center space-y-4">
-              <div className="w-12 h-12 rounded-2xl bg-teal-light text-teal-official font-extrabold text-lg flex items-center justify-center mx-auto">
-                3
-              </div>
-              <h3 className="text-lg font-bold text-ink">Hubungi Langsung Penjual</h3>
-              <p className="text-sm text-muted leading-relaxed">
-                Klik tombol WhatsApp untuk langsung mengirim pesan atau kunjungi alamat usahanya di desa.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Section 6: Banner Ajak Pelaku Usaha Mendaftar */}
-        <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-teal-deep rounded-3xl p-8 sm:p-12 text-white relative overflow-hidden shadow-lg flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="max-w-xl space-y-4 text-center md:text-left">
-              <span className="inline-block px-3 py-1 rounded-full bg-teal-dark text-teal-light text-xs font-bold border border-teal-official/30">
-                Bagi Pelaku Usaha Desa
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-extrabold leading-tight">
-                Punya Usaha di Temon Wetan? Daftarkan Etalase Anda Sekarang!
-              </h2>
-              <p className="text-slate-200 text-sm sm:text-base leading-relaxed">
-                Tampilkan produk Anda secara online agar lebih mudah ditemukan warga dan wisatawan. Pendaftaran gratis dan mudah dilakukan langsung dari HP.
-              </p>
-            </div>
-
-            <div className="shrink-0 flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-              <Link
-                href="/daftar"
-                className="inline-flex items-center justify-center gap-2 bg-white hover:bg-teal-light text-teal-deep text-sm sm:text-base font-bold px-8 py-4 rounded-2xl shadow-md transition-all text-center"
+                className="bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-all overflow-hidden flex flex-col group"
               >
-                <span>Daftarkan Usaha Gratis</span>
-                <ArrowRight className="w-5 h-5 text-teal-official" />
-              </Link>
-            </div>
+                {/* Header Gambar */}
+                <div className="relative h-44 w-full bg-slate-200 overflow-hidden">
+                  {item.coverImage ? (
+                    <img
+                      src={item.coverImage}
+                      alt={item.name}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    />
+                  ) : (
+                    <div className="w-full h-full bg-slate-200 flex items-center justify-center text-slate-400 font-bold text-xs">
+                      [Foto Usaha]
+                    </div>
+                  )}
+
+                  {/* Category Pill */}
+                  <span className="absolute top-3 left-3 bg-teal-800/90 backdrop-blur-md text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow-xs">
+                    {item.categoryName || "UMKM Desa"}
+                  </span>
+
+                  {/* Location Badge */}
+                  <span className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-md text-slate-800 text-[11px] font-bold px-2 py-0.5 rounded-lg flex items-center gap-1 shadow-xs">
+                    <MapPin className="w-3 h-3 text-teal-600" />
+                    <span>{item.locationHamlet || "Temon Wetan"}</span>
+                  </span>
+                </div>
+
+                {/* Konten Card */}
+                <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
+                  <div>
+                    <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium mb-1">
+                      <Store className="w-3.5 h-3.5 text-amber-500" />
+                      <span className="truncate">{item.locationVillage || "Kalurahan Temon Wetan"}</span>
+                    </div>
+                    <h4 className="font-extrabold text-slate-800 text-base group-hover:text-teal-700 transition-colors line-clamp-1">
+                      {item.name}
+                    </h4>
+                    <p className="text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed">
+                      {item.summary || "Menyediakan berbagai produk berkualitas hasil olahan warga desa."}
+                    </p>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-100 flex items-center justify-between">
+                    <span className="text-[11px] text-slate-500 font-medium">
+                      {item.totalProducts || 0} Produk Tersedia
+                    </span>
+
+                    <Link
+                      href={`/umkm/${item.slug}`}
+                      className="bg-emerald-50 hover:bg-emerald-600 hover:text-white text-emerald-700 px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1 border border-emerald-200"
+                    >
+                      <span>Lihat Detail</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </section>
       </main>

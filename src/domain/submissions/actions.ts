@@ -46,9 +46,9 @@ export async function submitRegistrationAction(payload: SubmitRegistrationData) 
     const passwordHash = hashPassword(payload.owner.password || "owner123");
     const newUser = await insertRow("users", {
       id: userId,
-      fullName: payload.owner.fullName,
-      email: payload.owner.email,
-      phone: payload.owner.phone,
+      fullName: payload.owner.fullName.trim(),
+      email: payload.owner.email?.trim().toLowerCase(),
+      phone: payload.owner.phone?.trim(),
       passwordHash,
       role: "owner",
       status: "active",

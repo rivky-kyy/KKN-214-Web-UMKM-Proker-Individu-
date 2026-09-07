@@ -164,9 +164,9 @@ export async function createStaffAdminAction(formData: FormData): Promise<{
       return { error: "Kata sandi minimal 8 karakter." };
     }
 
-    // Cek duplikasi email
+    // Cek duplikasi email (case-insensitive)
     const users = await readRows("users");
-    const existing = users.find((u) => u.email === email);
+    const existing = users.find((u) => u.email?.toLowerCase() === email);
     if (existing) {
       return { error: `Email ${email} sudah terdaftar di sistem.` };
     }

@@ -7,19 +7,22 @@ import { redirect } from "next/navigation";
 
 /** Server Action Login. */
 export async function loginAction(formData: FormData): Promise<void> {
-  const identifier = formData.get("identifier")?.toString().trim();
+  const rawIdentifier = formData.get("identifier")?.toString().trim();
   const password = formData.get("password")?.toString();
 
-  if (!identifier || !password) {
+  if (!rawIdentifier || !password) {
     redirect(
       "/masuk?error=" +
         encodeURIComponent("Email/nomor telepon dan kata sandi wajib diisi.")
     );
   }
 
+  const normalizedEmail = rawIdentifier.toLowerCase();
   const users = await readRows("users");
   const user = users.find(
-    (candidate) => candidate.email === identifier || candidate.phone === identifier
+    (candidate) =>
+      (candidate.email && candidate.email.toLowerCase() === normalizedEmail) ||
+      candidate.phone === rawIdentifier
   );
 
   if (!user || !user.passwordHash) {

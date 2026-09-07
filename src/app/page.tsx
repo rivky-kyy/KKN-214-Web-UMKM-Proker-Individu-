@@ -13,6 +13,9 @@ import {
   PhoneCall,
   Sparkles,
   ChevronRight,
+  ShoppingBag,
+  Store,
+  MapPin
 } from "lucide-react";
 
 export const revalidate = 60; // ISR revalidate setiap 60 detik
@@ -24,12 +27,12 @@ export default async function HomePage() {
   ]);
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-slate-50/50">
       <Header />
 
       <main className="flex-1">
         {/* Section 1: Hero Banner & Quick Search */}
-        <section className="relative bg-gradient-to-b from-teal-light/60 to-surface border-b border-line pt-10 pb-16 lg:pt-16 lg:pb-24 overflow-hidden">
+        <section className="relative bg-gradient-to-b from-teal-official/10 via-teal-light/40 to-surface border-b border-line pt-10 pb-16 lg:pt-16 lg:pb-24 overflow-hidden">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="max-w-3xl mx-auto text-center space-y-6">
               {/* Eyebrow badge */}
@@ -49,19 +52,19 @@ export default async function HomePage() {
                 Temukan aneka kuliner khas, produk olahan pertanian, kerajinan tangan, dan aneka jasa warga langsung dari para pelaku UMKM Kalurahan Temon Wetan.
               </p>
 
-              {/* Search Bar Form */}
+              {/* Search Bar Form (Desain ala Food Delivery Search Bar) */}
               <div className="pt-2 max-w-2xl mx-auto">
                 <form
                   action="/jelajahi"
                   method="GET"
-                  className="bg-white p-2 sm:p-2.5 rounded-2xl sm:rounded-3xl border border-line shadow-md hover:border-teal-official transition-all flex flex-col sm:flex-row items-center gap-2"
+                  className="bg-white p-2 sm:p-2.5 rounded-2xl sm:rounded-3xl border border-line shadow-lg hover:border-teal-official transition-all flex flex-col sm:flex-row items-center gap-2"
                 >
                   <div className="flex items-center gap-3 w-full px-3 py-2">
-                    <Search className="w-5 h-5 text-muted shrink-0" />
+                    <Search className="w-5 h-5 text-teal-official shrink-0" />
                     <input
                       type="text"
                       name="q"
-                      placeholder="Cari nama usaha atau produk desa (misal: keripik, batik, beras, warung)..."
+                      placeholder="Cari geblek, keripik pisang, batik, atau warung..."
                       className="w-full bg-transparent text-sm sm:text-base text-ink placeholder:text-muted focus:outline-none"
                     />
                   </div>
@@ -83,7 +86,7 @@ export default async function HomePage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <PhoneCall className="w-4 h-4 text-teal-official" />
-                  <span>Kontak Langsung Tanpa Perantara</span>
+                  <span>Kontak WhatsApp Direct Penjual</span>
                 </div>
               </div>
             </div>
@@ -109,8 +112,34 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* SECTION TAMBAHAN: Banner Promo Promo/Highlight ala GoFood */}
+        <section className="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-amber-500 via-gold-official to-amber-600 text-white p-6 sm:p-10 shadow-md flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="space-y-2 text-center md:text-left z-10">
+              <span className="bg-white/20 text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider">
+                Produk Lokal Unggulan
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-black">
+                Beli Langsung dari 200+ Usaha Warga Desa
+              </h3>
+              <p className="text-xs sm:text-sm text-amber-100 max-w-lg">
+                Nikmati olahan khas dari 7 pedukuhan di Kalurahan Temon Wetan. Pesan gampang tanpa biaya tambahan!
+              </p>
+            </div>
+            <div className="shrink-0 z-10">
+              <Link
+                href="/jelajahi"
+                className="bg-white text-amber-700 hover:bg-amber-50 font-bold px-6 py-3.5 rounded-2xl shadow-sm transition-all inline-flex items-center gap-2 text-sm"
+              >
+                <ShoppingBag className="w-4 h-4 text-amber-600" />
+                <span>Jelajahi Katalog</span>
+              </Link>
+            </div>
+          </div>
+        </section>
+
         {/* Section 3: Katalog Usaha & Produk Warga Desa */}
-        <section className="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="py-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-4">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-gold-official">

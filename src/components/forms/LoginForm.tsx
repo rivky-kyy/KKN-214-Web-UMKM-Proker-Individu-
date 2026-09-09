@@ -1,8 +1,33 @@
 "use client";
 
 import { useState } from "react";
-import { User, KeyRound, Eye, EyeOff } from "lucide-react";
+import { useFormStatus } from "react-dom";
+import { User, KeyRound, Eye, EyeOff, Loader2, ArrowRight } from "lucide-react";
 import { loginAction } from "@/lib/auth/actions";
+
+function LoginSubmitButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="w-full py-3.5 bg-teal-official hover:bg-teal-dark text-white font-bold rounded-xl text-sm shadow-sm transition-colors mt-2 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+    >
+      {pending ? (
+        <>
+          <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+          <span>Memeriksa Akun & Masuk...</span>
+        </>
+      ) : (
+        <>
+          <span>Masuk Sekarang</span>
+          <ArrowRight className="w-4 h-4 shrink-0" />
+        </>
+      )}
+    </button>
+  );
+}
 
 export function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
@@ -62,12 +87,8 @@ export function LoginForm() {
         </div>
       </div>
 
-      <button
-        type="submit"
-        className="w-full py-3.5 bg-teal-official hover:bg-teal-dark text-white font-bold rounded-xl text-sm shadow-sm transition-colors mt-2"
-      >
-        Masuk Sekarang
-      </button>
+      <LoginSubmitButton />
     </form>
   );
 }
+

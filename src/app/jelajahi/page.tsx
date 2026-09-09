@@ -3,10 +3,10 @@ import { Footer } from "@/components/public/Footer";
 import { MobileBottomNav } from "@/components/public/MobileBottomNav";
 import { UmkmCard } from "@/components/public/UmkmCard";
 import { CategoryChips } from "@/components/public/CategoryChips";
+import { JelajahiFilterForm } from "@/components/public/JelajahiFilterForm";
 import { getPublicUmkmList, getActiveHamlets } from "@/domain/umkm/queries";
 import { getActiveCategories } from "@/domain/categories/queries";
-import { getHamletLabel } from "@/domain/umkm/hamlets";
-import { Search, MapPin, SlidersHorizontal, RotateCcw, AlertCircle } from "lucide-react";
+import { RotateCcw, AlertCircle } from "lucide-react";
 import Link from "next/link";
 
 interface JelajahiPageProps {
@@ -63,50 +63,12 @@ export default async function JelajahiPage({ searchParams }: JelajahiPageProps) 
         {/* Filter Bar & Search Controls */}
         <div className="bg-white p-4 sm:p-5 rounded-2xl border border-line shadow-xs space-y-4 mb-8">
           {/* Baris Input & Dusun */}
-          <form method="GET" action="/jelajahi" className="grid grid-cols-1 sm:grid-cols-12 gap-3">
-            {/* Search query input */}
-            <div className="sm:col-span-7 relative">
-              <Search className="w-5 h-5 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                name="q"
-                defaultValue={search}
-                placeholder="Cari nama UMKM atau produk..."
-                className="w-full bg-surface border border-line rounded-xl pl-11 pr-4 py-2.5 text-sm text-ink placeholder:text-muted focus:bg-white focus:border-teal-official focus:outline-none transition-colors"
-              />
-            </div>
-
-            {/* Hamlet / Dusun dropdown */}
-            <div className="sm:col-span-3 relative">
-              <MapPin className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <select
-                name="hamlet"
-                defaultValue={hamlet}
-                className="w-full bg-surface border border-line rounded-xl pl-10 pr-8 py-2.5 text-sm text-ink focus:bg-white focus:border-teal-official focus:outline-none appearance-none transition-colors"
-              >
-                <option value="">Semua Dusun</option>
-                {hamlets.map((h) => (
-                  <option key={h} value={h}>
-                    {getHamletLabel(h)}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Hidden category if already selected */}
-            {category && <input type="hidden" name="category" value={category} />}
-
-            {/* Submit Filter Button */}
-            <div className="sm:col-span-2">
-              <button
-                type="submit"
-                className="w-full bg-teal-official hover:bg-teal-dark text-white text-sm font-bold py-2.5 px-4 rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2"
-              >
-                <SlidersHorizontal className="w-4 h-4" />
-                <span>Terapkan</span>
-              </button>
-            </div>
-          </form>
+          <JelajahiFilterForm
+            initialSearch={search}
+            initialHamlet={hamlet}
+            activeCategory={category}
+            hamlets={hamlets}
+          />
 
           {/* Chips Kategori */}
           <div className="pt-2 border-t border-line">

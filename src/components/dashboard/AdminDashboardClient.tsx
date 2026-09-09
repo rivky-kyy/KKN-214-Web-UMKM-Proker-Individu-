@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { formatDateIndo, formatRupiah } from "@/lib/utils/format";
 import {
   approveSubmissionAction,
@@ -14,7 +15,7 @@ import {
   resetStaffPasswordAction,
   AdminStaffItem,
 } from "@/domain/admin-management/actions";
-import { logoutAction } from "@/lib/auth/actions";
+import { LogoutButton } from "@/components/common/LogoutButton";
 import { Pagination } from "@/components/common/Pagination";
 import Link from "next/link";
 import {
@@ -42,6 +43,7 @@ import {
   UserX,
   Mail,
   Sparkles,
+  Loader2,
 } from "lucide-react";
 import { getHamletLabel } from "@/domain/umkm/hamlets";
 
@@ -64,6 +66,9 @@ export function AdminDashboardClient({
   auditLogs,
   staffList = [],
 }: AdminDashboardClientProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
   const [activeTab, setActiveTab] = useState<"submissions" | "umkm" | "staff" | "audit">("submissions");
   const [filterStatus, setFilterStatus] = useState<string>("all");
   const [selectedSubmission, setSelectedSubmission] = useState<any | null>(null);
@@ -71,6 +76,7 @@ export function AdminDashboardClient({
   const [rejectReason, setRejectReason] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [processingActionId, setProcessingActionId] = useState<string | null>(null);
 
   // State untuk Pengelolaan Petugas Desa
   const [showAddStaffModal, setShowAddStaffModal] = useState(false);
@@ -118,13 +124,23 @@ export function AdminDashboardClient({
     if (!confirm("Apakah Anda yakin ingin menyetujui dan menerbitkan UMKM ini?")) return;
     setIsProcessing(true);
     setActionError("");
-    const res = await approveSubmissionAction(id);
-    setIsProcessing(false);
-    if (res?.error) {
-      setActionError(res.error);
-    } else {
-      setSelectedSubmission(null);
-    }
+
+    startTransition(async () => {
+      try {
+        const res = await approveSubmissionAction(id);
+        if (res?.error) {
+          setActionError(res.error);
+          setIsProcessing(false);
+        } else {
+          await router.refresh();
+          setSelectedSubmission(null);
+          setIsProcessing(false);
+        }
+      } catch (err: any) {
+        setActionError(err?.message || "Gagal menyetujui pengajuan.");
+        setIsProcessing(false);
+      }
+    });
   };
 
   const handleRequestRevision = async (id: string) => {
@@ -134,14 +150,24 @@ export function AdminDashboardClient({
     }
     setIsProcessing(true);
     setActionError("");
-    const res = await requestRevisionAction(id, revisionNote);
-    setIsProcessing(false);
-    if (res?.error) {
-      setActionError(res.error);
-    } else {
-      setRevisionNote("");
-      setSelectedSubmission(null);
-    }
+
+    startTransition(async () => {
+      try {
+        const res = await requestRevisionAction(id, revisionNote);
+        if (res?.error) {
+          setActionError(res.error);
+          setIsProcessing(false);
+        } else {
+          await router.refresh();
+          setRevisionNote("");
+          setSelectedSubmission(null);
+          setIsProcessing(false);
+        }
+      } catch (err: any) {
+        setActionError(err?.message || "Gagal mengirim catatan perbaikan.");
+        setIsProcessing(false);
+      }
+    });
   };
 
   const handleReject = async (id: string) => {
@@ -152,14 +178,24 @@ export function AdminDashboardClient({
     if (!confirm("Apakah Anda yakin ingin menolak pengajuan ini?")) return;
     setIsProcessing(true);
     setActionError("");
-    const res = await rejectSubmissionAction(id, rejectReason);
-    setIsProcessing(false);
-    if (res?.error) {
-      setActionError(res.error);
-    } else {
-      setRejectReason("");
-      setSelectedSubmission(null);
-    }
+
+    startTransition(async () => {
+      try {
+        const res = await rejectSubmissionAction(id, rejectReason);
+        if (res?.error) {
+          setActionError(res.error);
+          setIsProcessing(false);
+        } else {
+          await router.refresh();
+          setRejectReason("");
+          setSelectedSubmission(null);
+          setIsProcessing(false);
+        }
+      } catch (err: any) {
+        setActionError(err?.message || "Gagal menolak pengajuan.");
+        setIsProcessing(false);
+      }
+    });
   };
 
   const handleToggleSuspend = async (umkmId: string, currentStatus: string) => {
@@ -176,11 +212,23 @@ export function AdminDashboardClient({
     }
 
     setIsProcessing(true);
-    const res = await toggleUmkmStatusAction(umkmId, targetStatus as "active" | "suspended");
-    setIsProcessing(false);
-    if (res?.error) {
-      alert(res.error);
-    }
+    setProcessingActionId(umkmId);
+
+    startTransition(async () => {
+      try {
+        const res = await toggleUmkmStatusAction(umkmId, targetStatus as "active" | "suspended");
+        if (res?.error) {
+          alert(res.error);
+        } else {
+          await router.refresh();
+        }
+      } catch (err: any) {
+        alert(err?.message || "Gagal memperbarui status UMKM.");
+      } finally {
+        setIsProcessing(false);
+        setProcessingActionId(null);
+      }
+    });
   };
 
   // Handler Tambah Petugas Admin Baru
@@ -190,15 +238,24 @@ export function AdminDashboardClient({
     setIsProcessing(true);
 
     const formData = new FormData(e.currentTarget);
-    const res = await createStaffAdminAction(formData);
-    setIsProcessing(false);
 
-    if (res?.error) {
-      setStaffError(res.error);
-    } else {
-      setShowAddStaffModal(false);
-      alert("Akun petugas admin desa baru berhasil ditambahkan!");
-    }
+    startTransition(async () => {
+      try {
+        const res = await createStaffAdminAction(formData);
+        if (res?.error) {
+          setStaffError(res.error);
+          setIsProcessing(false);
+        } else {
+          await router.refresh();
+          setShowAddStaffModal(false);
+          setIsProcessing(false);
+          alert("Akun petugas admin desa baru berhasil ditambahkan!");
+        }
+      } catch (err: any) {
+        setStaffError(err?.message || "Gagal menambahkan akun petugas.");
+        setIsProcessing(false);
+      }
+    });
   };
 
   // Handler Nonaktifkan / Aktifkan Staf
@@ -212,12 +269,23 @@ export function AdminDashboardClient({
     if (!confirm(confirmMsg)) return;
 
     setIsProcessing(true);
-    const res = await toggleStaffStatusAction(staff.id, nextStatus);
-    setIsProcessing(false);
+    setProcessingActionId(staff.id);
 
-    if (res?.error) {
-      alert(res.error);
-    }
+    startTransition(async () => {
+      try {
+        const res = await toggleStaffStatusAction(staff.id, nextStatus);
+        if (res?.error) {
+          alert(res.error);
+        } else {
+          await router.refresh();
+        }
+      } catch (err: any) {
+        alert(err?.message || "Gagal memperbarui status petugas.");
+      } finally {
+        setIsProcessing(false);
+        setProcessingActionId(null);
+      }
+    });
   };
 
   // Handler Reset Password Staf
@@ -230,16 +298,25 @@ export function AdminDashboardClient({
     }
 
     setIsProcessing(true);
-    const res = await resetStaffPasswordAction(selectedStaffForPassword.id, newStaffPassword);
-    setIsProcessing(false);
 
-    if (res?.error) {
-      alert(res.error);
-    } else {
-      setSelectedStaffForPassword(null);
-      setNewStaffPassword("");
-      alert("Kata sandi petugas berhasil diubah!");
-    }
+    startTransition(async () => {
+      try {
+        const res = await resetStaffPasswordAction(selectedStaffForPassword.id, newStaffPassword);
+        if (res?.error) {
+          alert(res.error);
+          setIsProcessing(false);
+        } else {
+          await router.refresh();
+          setSelectedStaffForPassword(null);
+          setNewStaffPassword("");
+          setIsProcessing(false);
+          alert("Kata sandi petugas berhasil diubah!");
+        }
+      } catch (err: any) {
+        alert(err?.message || "Gagal mengubah kata sandi petugas.");
+        setIsProcessing(false);
+      }
+    });
   };
 
   return (
@@ -271,15 +348,7 @@ export function AdminDashboardClient({
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
 
-            <form action={logoutAction}>
-              <button
-                type="submit"
-                className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition-colors"
-              >
-                <LogOut className="w-4 h-4" />
-                <span>Keluar</span>
-              </button>
-            </form>
+            <LogoutButton className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition-colors disabled:opacity-60 disabled:cursor-not-allowed" />
           </div>
         </div>
       </header>
@@ -556,13 +625,16 @@ export function AdminDashboardClient({
                         type="button"
                         disabled={isProcessing}
                         onClick={() => handleToggleSuspend(item.id, item.status)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 ${
+                        className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1 ${
                           item.status === "active"
                             ? "bg-red-50 hover:bg-red-100 text-red-700"
                             : "bg-[#E6F7FA] hover:bg-[#008BA9] hover:text-white text-[#00414F]"
                         }`}
                       >
-                        {item.status === "active" ? "Tangguhkan" : "Aktifkan Kembali"}
+                        {processingActionId === item.id && (
+                          <Loader2 className="w-3 h-3 animate-spin shrink-0" />
+                        )}
+                        <span>{item.status === "active" ? "Tangguhkan" : "Aktifkan Kembali"}</span>
                       </button>
                     </div>
                   </div>
@@ -693,13 +765,16 @@ export function AdminDashboardClient({
                             type="button"
                             disabled={isProcessing}
                             onClick={() => handleToggleStaffStatus(staff)}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 ${
+                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1 ${
                               isActive
                                 ? "bg-red-50 hover:bg-red-100 text-red-700"
                                 : "bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
                             }`}
                           >
-                            {isActive ? "Nonaktifkan" : "Aktifkan"}
+                            {processingActionId === staff.id && (
+                              <Loader2 className="w-3 h-3 animate-spin shrink-0" />
+                            )}
+                            <span>{isActive ? "Nonaktifkan" : "Aktifkan"}</span>
                           </button>
                         )}
                       </div>
@@ -877,9 +952,16 @@ export function AdminDashboardClient({
                             type="button"
                             disabled={isProcessing}
                             onClick={() => handleApprove(selectedSubmission.id)}
-                            className="px-5 py-2.5 bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold rounded-xl shadow-xs shrink-0 disabled:opacity-50 w-full sm:w-auto text-center"
+                            className="px-5 py-2.5 bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold rounded-xl shadow-xs shrink-0 disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto text-center inline-flex items-center justify-center gap-1.5"
                           >
-                            Setujui Sekarang
+                            {isProcessing ? (
+                              <>
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                <span>Menyetujui...</span>
+                              </>
+                            ) : (
+                              <span>Setujui Sekarang</span>
+                            )}
                           </button>
                         </div>
 
@@ -899,9 +981,16 @@ export function AdminDashboardClient({
                             type="button"
                             disabled={isProcessing}
                             onClick={() => handleRequestRevision(selectedSubmission.id)}
-                            className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl disabled:opacity-50"
+                            className="px-4 py-2 bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
                           >
-                            Kirim Catatan Perbaikan
+                            {isProcessing ? (
+                              <>
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                <span>Mengirim...</span>
+                              </>
+                            ) : (
+                              <span>Kirim Catatan Perbaikan</span>
+                            )}
                           </button>
                         </div>
 
@@ -921,9 +1010,16 @@ export function AdminDashboardClient({
                             type="button"
                             disabled={isProcessing}
                             onClick={() => handleReject(selectedSubmission.id)}
-                            className="px-4 py-2 bg-red-700 hover:bg-red-800 text-white text-xs font-bold rounded-xl disabled:opacity-50"
+                            className="px-4 py-2 bg-red-700 hover:bg-red-800 text-white text-xs font-bold rounded-xl disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
                           >
-                            Tolak Pengajuan
+                            {isProcessing ? (
+                              <>
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                <span>Memproses...</span>
+                              </>
+                            ) : (
+                              <span>Tolak Pengajuan</span>
+                            )}
                           </button>
                         </div>
                       </div>
@@ -1041,9 +1137,16 @@ export function AdminDashboardClient({
                 <button
                   type="submit"
                   disabled={isProcessing}
-                  className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50"
+                  className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
                 >
-                  {isProcessing ? "Menyimpan..." : "Simpan Petugas"}
+                  {isProcessing ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Menyimpan...</span>
+                    </>
+                  ) : (
+                    <span>Simpan Petugas</span>
+                  )}
                 </button>
               </div>
             </form>
@@ -1113,9 +1216,16 @@ export function AdminDashboardClient({
                 <button
                   type="submit"
                   disabled={isProcessing}
-                  className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50"
+                  className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed inline-flex items-center gap-1.5"
                 >
-                  {isProcessing ? "Menyimpan..." : "Update Kata Sandi"}
+                  {isProcessing ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>Menyimpan...</span>
+                    </>
+                  ) : (
+                    <span>Update Kata Sandi</span>
+                  )}
                 </button>
               </div>
             </form>

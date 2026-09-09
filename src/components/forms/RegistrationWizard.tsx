@@ -21,6 +21,7 @@ import {
   AlertCircle,
   Eye,
   EyeOff,
+  Loader2,
 } from "lucide-react";
 import { getHamletLabel } from "@/domain/umkm/hamlets";
 
@@ -794,8 +795,9 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
             {step > 1 && (
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={handleBack}
-                className="inline-flex items-center gap-2 py-3 px-5 rounded-xl border border-[#D8E5EB] bg-white text-[#0F242A] hover:bg-[#EDF4F7] text-sm font-bold transition-colors"
+                className="inline-flex items-center gap-2 py-3.5 px-5 rounded-xl border border-[#D8E5EB] bg-white hover:bg-[#EDF4F7] text-[#00414F] text-sm font-bold transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Kembali</span>
@@ -804,8 +806,9 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
 
             <button
               type="button"
+              disabled={isSubmitting}
               onClick={saveDraftLocally}
-              className="inline-flex items-center gap-1.5 py-3 px-4 rounded-xl text-xs font-semibold text-[#53707B] hover:text-[#0F242A] hover:bg-[#EDF4F7] transition-colors"
+              className="inline-flex items-center gap-1.5 py-3 px-4 rounded-xl text-xs font-semibold text-[#53707B] hover:text-[#0F242A] hover:bg-[#EDF4F7] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Save className="w-4 h-4" />
               <span>Simpan Draf</span>
@@ -827,13 +830,16 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                 type="button"
                 onClick={handleSubmit}
                 disabled={isSubmitting}
-                className="inline-flex items-center gap-2 py-3.5 px-8 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-sm font-bold shadow-md transition-colors disabled:opacity-50"
+                className="inline-flex items-center gap-2 py-3.5 px-8 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-sm font-bold shadow-md transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isSubmitting ? (
-                  <span>Mengirimkan Pengajuan...</span>
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin shrink-0" />
+                    <span>Mengirimkan Pengajuan...</span>
+                  </>
                 ) : (
                   <>
-                    <CheckCircle2 className="w-5 h-5" />
+                    <CheckCircle2 className="w-5 h-5 shrink-0" />
                     <span>Kirim Pengajuan ke Admin</span>
                   </>
                 )}

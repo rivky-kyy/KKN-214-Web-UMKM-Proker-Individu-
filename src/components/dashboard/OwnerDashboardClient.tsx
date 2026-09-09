@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { formatRupiah, formatDateIndo, formatThousandSeparator } from "@/lib/utils/format";
 import {
   addProductAction,
@@ -12,7 +13,7 @@ import {
   DayScheduleInput,
 } from "@/domain/umkm/owner-actions";
 import { uploadCoverImageAction } from "@/domain/media/upload-actions";
-import { logoutAction } from "@/lib/auth/actions";
+import { LogoutButton } from "@/components/common/LogoutButton";
 import { ImageUploadPicker } from "@/components/common/ImageUploadPicker";
 import Link from "next/link";
 import Image from "next/image";
@@ -68,6 +69,9 @@ export function OwnerDashboardClient({
   categories = [],
   businessHours = [],
 }: OwnerDashboardClientProps) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+
   // Modal Tambah Produk
   const [showAddModal, setShowAddModal] = useState(false);
   const [modalPrice, setModalPrice] = useState("15.000");
@@ -85,9 +89,9 @@ export function OwnerDashboardClient({
     if (existing) {
       return {
         dayOfWeek: day,
-        opensAt: existing.opensAt || "08:00",
-        closesAt: existing.closesAt || "17:00",
-        isClosed: Boolean(existing.isClosed),
+        opensAt: existing.opensAt,
+        closesAt: existing.closesAt,
+        isClosed: !!existing.isClosed,
       };
     }
     return {
@@ -106,6 +110,7 @@ export function OwnerDashboardClient({
   const [editProductImage, setEditProductImage] = useState("");
   const [productToDelete, setProductToDelete] = useState<any | null>(null);
   const [deleteError, setDeleteError] = useState("");
+  const [updatingAvailabilityId, setUpdatingAvailabilityId] = useState<string | null>(null);
 
   // State Modal Edit Profil Usaha
   const [showProfileModal, setShowProfileModal] = useState(false);
@@ -122,20 +127,29 @@ export function OwnerDashboardClient({
     setIsSubmitting(true);
     setProfileError("");
     const formData = new FormData(e.currentTarget);
-    const res = await updateUmkmProfileAction(formData);
-    setIsSubmitting(false);
 
-    if (res?.error) {
-      setProfileError(res.error);
-    } else {
-      setShowProfileModal(false);
-      if (umkm) {
-        umkm.coverImage = profileCoverImage;
-        umkm.summary = profileSummary;
-        umkm.description = profileDescription;
+    startTransition(async () => {
+      try {
+        const res = await updateUmkmProfileAction(formData);
+        if (res?.error) {
+          setProfileError(res.error);
+          setIsSubmitting(false);
+        } else {
+          await router.refresh();
+          setShowProfileModal(false);
+          setIsSubmitting(false);
+          if (umkm) {
+            umkm.coverImage = profileCoverImage;
+            umkm.summary = profileSummary;
+            umkm.description = profileDescription;
+          }
+          alert("Profil usaha dan foto sampul berhasil diperbarui!");
+        }
+      } catch (err: any) {
+        setProfileError(err?.message || "Terjadi kesalahan sistem saat menyimpan profil.");
+        setIsSubmitting(false);
       }
-      alert("Profil usaha dan foto sampul berhasil diperbarui!");
-    }
+    });
   };
 
   // Handler Tambah Produk
@@ -144,16 +158,25 @@ export function OwnerDashboardClient({
     setIsSubmitting(true);
     setModalError("");
     const formData = new FormData(e.currentTarget);
-    const res = await addProductAction(formData);
-    setIsSubmitting(false);
 
-    if (res?.error) {
-      setModalError(res.error);
-    } else {
-      setShowAddModal(false);
-      setModalPrice("15.000");
-      setAddProductImage("");
-    }
+    startTransition(async () => {
+      try {
+        const res = await addProductAction(formData);
+        if (res?.error) {
+          setModalError(res.error);
+          setIsSubmitting(false);
+        } else {
+          await router.refresh();
+          setShowAddModal(false);
+          setModalPrice("15.000");
+          setAddProductImage("");
+          setIsSubmitting(false);
+        }
+      } catch (err: any) {
+        setModalError(err?.message || "Gagal menyimpan produk baru.");
+        setIsSubmitting(false);
+      }
+    });
   };
 
   // Handler Buka Modal Edit Produk
@@ -174,15 +197,24 @@ export function OwnerDashboardClient({
     setIsSubmitting(true);
     setModalError("");
     const formData = new FormData(e.currentTarget);
-    const res = await updateProductAction(formData);
-    setIsSubmitting(false);
 
-    if (res?.error) {
-      setModalError(res.error);
-    } else {
-      setEditingProduct(null);
-      setEditProductImage("");
-    }
+    startTransition(async () => {
+      try {
+        const res = await updateProductAction(formData);
+        if (res?.error) {
+          setModalError(res.error);
+          setIsSubmitting(false);
+        } else {
+          await router.refresh();
+          setEditingProduct(null);
+          setEditProductImage("");
+          setIsSubmitting(false);
+        }
+      } catch (err: any) {
+        setModalError(err?.message || "Gagal memperbarui rincian produk.");
+        setIsSubmitting(false);
+      }
+    });
   };
 
   // Handler Konfirmasi Hapus Produk Modern
@@ -190,14 +222,23 @@ export function OwnerDashboardClient({
     if (!productToDelete || !umkm) return;
     setIsSubmitting(true);
     setDeleteError("");
-    const res = await deleteProductAction(productToDelete.id, umkm.id);
-    setIsSubmitting(false);
 
-    if (res?.error) {
-      setDeleteError(res.error);
-    } else {
-      setProductToDelete(null);
-    }
+    startTransition(async () => {
+      try {
+        const res = await deleteProductAction(productToDelete.id, umkm.id);
+        if (res?.error) {
+          setDeleteError(res.error);
+          setIsSubmitting(false);
+        } else {
+          await router.refresh();
+          setProductToDelete(null);
+          setIsSubmitting(false);
+        }
+      } catch (err: any) {
+        setDeleteError(err?.message || "Gagal menghapus produk.");
+        setIsSubmitting(false);
+      }
+    });
   };
 
   // Handler Cepat Update Status Ketersediaan
@@ -206,7 +247,15 @@ export function OwnerDashboardClient({
     avail: "available" | "unavailable" | "preorder"
   ) => {
     if (!umkm) return;
-    await updateProductAvailabilityAction(productId, umkm.id, avail);
+    setUpdatingAvailabilityId(productId);
+    startTransition(async () => {
+      try {
+        await updateProductAvailabilityAction(productId, umkm.id, avail);
+        await router.refresh();
+      } finally {
+        setUpdatingAvailabilityId(null);
+      }
+    });
   };
 
   // Handler Simpan Jam Operasional
@@ -216,15 +265,24 @@ export function OwnerDashboardClient({
 
     setIsSubmitting(true);
     setModalError("");
-    const res = await updateBusinessHoursAction(umkm.id, hoursState);
-    setIsSubmitting(false);
 
-    if (res?.error) {
-      setModalError(res.error);
-    } else {
-      setShowHoursModal(false);
-      alert("Jadwal jam operasional usaha berhasil diperbarui!");
-    }
+    startTransition(async () => {
+      try {
+        const res = await updateBusinessHoursAction(umkm.id, hoursState);
+        if (res?.error) {
+          setModalError(res.error);
+          setIsSubmitting(false);
+        } else {
+          await router.refresh();
+          setShowHoursModal(false);
+          setIsSubmitting(false);
+          alert("Jadwal jam operasional usaha berhasil diperbarui!");
+        }
+      } catch (err: any) {
+        setModalError(err?.message || "Gagal memperbarui jam operasional.");
+        setIsSubmitting(false);
+      }
+    });
   };
 
   // Preset Cepat Jam Operasional
@@ -295,15 +353,7 @@ export function OwnerDashboardClient({
               </Link>
             )}
 
-            <form action={logoutAction}>
-              <button
-                type="submit"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-red-700 hover:bg-red-50 px-3 py-2 rounded-xl transition-colors"
-              >
-                <LogOut className="w-4 h-4" />
-                <span className="hidden sm:inline">Keluar</span>
-              </button>
-            </form>
+            <LogoutButton hideTextOnMobile={true} />
           </div>
         </div>
       </header>
@@ -530,39 +580,51 @@ export function OwnerDashboardClient({
                       {/* Status Selector */}
                       <div className="pt-2 flex items-center gap-1.5 flex-wrap">
                         <span className="text-[11px] text-[#53707B] mr-1">Status:</span>
-                        <button
-                          type="button"
-                          onClick={() => handleUpdateAvailability(prod.id, "available")}
-                          className={`text-xs px-2.5 py-1 rounded-lg font-bold transition-colors ${
-                            prod.availability === "available"
-                              ? "bg-[#008BA9] text-white"
-                              : "bg-white text-[#53707B] border border-[#D8E5EB]"
-                          }`}
-                        >
-                          Tersedia
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleUpdateAvailability(prod.id, "unavailable")}
-                          className={`text-xs px-2.5 py-1 rounded-lg font-bold transition-colors ${
-                            prod.availability === "unavailable"
-                              ? "bg-gray-700 text-white"
-                              : "bg-white text-[#53707B] border border-[#D8E5EB]"
-                          }`}
-                        >
-                          Habis
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleUpdateAvailability(prod.id, "preorder")}
-                          className={`text-xs px-2.5 py-1 rounded-lg font-bold transition-colors ${
-                            prod.availability === "preorder"
-                              ? "bg-amber-600 text-white"
-                              : "bg-white text-[#53707B] border border-[#D8E5EB]"
-                          }`}
-                        >
-                          Pre-Order
-                        </button>
+                        {updatingAvailabilityId === prod.id ? (
+                          <span className="inline-flex items-center gap-1 text-xs text-[#008BA9] font-medium py-1 px-2">
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                            <span>Memperbarui...</span>
+                          </span>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              disabled={!!updatingAvailabilityId}
+                              onClick={() => handleUpdateAvailability(prod.id, "available")}
+                              className={`text-xs px-2.5 py-1 rounded-lg font-bold transition-colors ${
+                                prod.availability === "available"
+                                  ? "bg-[#008BA9] text-white"
+                                  : "bg-white text-[#53707B] border border-[#D8E5EB]"
+                              }`}
+                            >
+                              Tersedia
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!!updatingAvailabilityId}
+                              onClick={() => handleUpdateAvailability(prod.id, "unavailable")}
+                              className={`text-xs px-2.5 py-1 rounded-lg font-bold transition-colors ${
+                                prod.availability === "unavailable"
+                                  ? "bg-gray-700 text-white"
+                                  : "bg-white text-[#53707B] border border-[#D8E5EB]"
+                              }`}
+                            >
+                              Habis
+                            </button>
+                            <button
+                              type="button"
+                              disabled={!!updatingAvailabilityId}
+                              onClick={() => handleUpdateAvailability(prod.id, "preorder")}
+                              className={`text-xs px-2.5 py-1 rounded-lg font-bold transition-colors ${
+                                prod.availability === "preorder"
+                                  ? "bg-amber-600 text-white"
+                                  : "bg-white text-[#53707B] border border-[#D8E5EB]"
+                              }`}
+                            >
+                              Pre-Order
+                            </button>
+                          </>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -700,9 +762,16 @@ export function OwnerDashboardClient({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50"
+                    className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
                   >
-                    {isSubmitting ? "Menyimpan..." : "Simpan Produk"}
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Menyimpan Produk...</span>
+                      </>
+                    ) : (
+                      <span>Simpan Produk</span>
+                    )}
                   </button>
                 </div>
               </form>
@@ -833,9 +902,16 @@ export function OwnerDashboardClient({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50"
+                    className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
                   >
-                    {isSubmitting ? "Menyimpan..." : "Simpan Perubahan"}
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Menyimpan...</span>
+                      </>
+                    ) : (
+                      <span>Simpan Perubahan</span>
+                    )}
                   </button>
                 </div>
               </form>
@@ -996,9 +1072,16 @@ export function OwnerDashboardClient({
                   <button
                     type="submit"
                     disabled={isSubmitting}
-                    className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50"
+                    className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1.5"
                   >
-                    {isSubmitting ? "Menyimpan..." : "Simpan Jam Operasional"}
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Menyimpan...</span>
+                      </>
+                    ) : (
+                      <span>Simpan Jam Operasional</span>
+                    )}
                   </button>
                 </div>
               </form>

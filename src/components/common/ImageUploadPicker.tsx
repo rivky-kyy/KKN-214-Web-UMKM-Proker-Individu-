@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { Camera, Upload, Trash2, CheckCircle2, Loader2, AlertCircle, RefreshCw } from "lucide-react";
 import { uploadProductImageAction } from "@/domain/media/upload-actions";
@@ -11,6 +11,9 @@ interface ImageUploadPickerProps {
   label?: string;
   required?: boolean;
   helperText?: string;
+  uploadAction?: (
+    formData: FormData
+  ) => Promise<{ success: boolean; url?: string; error?: string }>;
 }
 
 export function ImageUploadPicker({
@@ -19,12 +22,17 @@ export function ImageUploadPicker({
   label = "Foto Produk",
   required = false,
   helperText = "Format JPG, PNG, atau WEBP (Maks. 10 MB). Foto otomatis dioptimasi agar jernih & ringan.",
+  uploadAction = uploadProductImageAction,
 }: ImageUploadPickerProps) {
   const [isUploading, setIsUploading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(value || null);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    setPreviewUrl(value || null);
+  }, [value]);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -55,7 +63,7 @@ export function ImageUploadPicker({
       const formData = new FormData();
       formData.append("file", file);
 
-      const res = await uploadProductImageAction(formData);
+      const res = await uploadAction(formData);
 
       if (res.success && res.url) {
         setPreviewUrl(res.url);

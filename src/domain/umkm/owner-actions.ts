@@ -311,3 +311,67 @@ export async function updateBusinessHoursAction(
   revalidatePath("/jelajahi");
   return { success: true };
 }
+
+/** Perbarui profil usaha UMKM (Foto Sampul, Logo, Ringkasan, dan Deskripsi) dari dashboard pemilik. */
+export async function updateUmkmProfileAction(formData: FormData): Promise<{
+  success?: boolean;
+  error?: string;
+}> {
+  const session = await getSession();
+  if (!session) return { error: "Sesi telah berakhir. Silakan masuk kembali." };
+
+  const umkmId = formData.get("umkmId")?.toString();
+  const summary = formData.get("summary")?.toString().trim();
+  const description = formData.get("description")?.toString().trim();
+  const coverImage = formData.get("coverImage")?.toString().trim();
+  const logoImage = formData.get("logoImage")?.toString().trim();
+  const name = formData.get("name")?.toString().trim();
+
+  if (!umkmId) {
+    return { error: "ID UMKM tidak valid." };
+  }
+
+  const ownerships = await readRows("umkmOwnerships");
+  const ownership = ownerships.find(
+    (item) => item.umkmId === umkmId && item.userId === session.userId
+  );
+  if (!ownership && session.role !== "admin" && session.role !== "superadmin") {
+    return { error: "Anda tidak memiliki izin mengelola UMKM ini." };
+  }
+
+  const patch: Partial<any> = {
+    updatedAt: new Date(),
+  };
+
+  if (name) patch.name = name;
+  if (summary) patch.summary = summary;
+  if (description) patch.description = description;
+  if (coverImage) patch.coverImage = coverImage;
+  if (logoImage !== undefined) patch.logoImage = logoImage || null;
+
+  const updatedUmkm = await updateRowById("umkm", umkmId, patch);
+  if (!updatedUmkm) {
+    return { error: "Data UMKM tidak ditemukan." };
+  }
+
+  await insertRow("auditLogs", {
+    id: createEntityId("aud"),
+    actorUserId: session.userId,
+    actorRole: session.role,
+    action: "UPDATE_UMKM_PROFILE",
+    entityType: "umkm",
+    entityId: umkmId,
+    reason: "Memperbarui foto sampul dan profil toko UMKM",
+    createdAt: new Date(),
+  });
+
+  revalidatePath("/dashboard/pemilik");
+  revalidatePath("/jelajahi");
+  revalidatePath("/");
+  if (updatedUmkm.slug) {
+    revalidatePath(`/umkm/${updatedUmkm.slug}`);
+  }
+
+  return { success: true };
+}
+

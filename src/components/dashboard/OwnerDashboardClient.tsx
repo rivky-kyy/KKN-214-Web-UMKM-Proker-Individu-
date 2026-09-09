@@ -8,8 +8,10 @@ import {
   deleteProductAction,
   updateProductAvailabilityAction,
   updateBusinessHoursAction,
+  updateUmkmProfileAction,
   DayScheduleInput,
 } from "@/domain/umkm/owner-actions";
+import { uploadCoverImageAction } from "@/domain/media/upload-actions";
 import { logoutAction } from "@/lib/auth/actions";
 import { ImageUploadPicker } from "@/components/common/ImageUploadPicker";
 import Link from "next/link";
@@ -31,6 +33,7 @@ import {
   Calendar,
   Settings,
   Loader2,
+  Camera,
 } from "lucide-react";
 
 const DAY_NAMES = [
@@ -103,6 +106,37 @@ export function OwnerDashboardClient({
   const [editProductImage, setEditProductImage] = useState("");
   const [productToDelete, setProductToDelete] = useState<any | null>(null);
   const [deleteError, setDeleteError] = useState("");
+
+  // State Modal Edit Profil Usaha
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [profileCoverImage, setProfileCoverImage] = useState(umkm?.coverImage || "");
+  const [profileSummary, setProfileSummary] = useState(umkm?.summary || "");
+  const [profileDescription, setProfileDescription] = useState(umkm?.description || "");
+  const [profileError, setProfileError] = useState("");
+
+  // Handler Simpan Profil UMKM & Foto Sampul
+  const handleSaveProfile = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!umkm) return;
+
+    setIsSubmitting(true);
+    setProfileError("");
+    const formData = new FormData(e.currentTarget);
+    const res = await updateUmkmProfileAction(formData);
+    setIsSubmitting(false);
+
+    if (res?.error) {
+      setProfileError(res.error);
+    } else {
+      setShowProfileModal(false);
+      if (umkm) {
+        umkm.coverImage = profileCoverImage;
+        umkm.summary = profileSummary;
+        umkm.description = profileDescription;
+      }
+      alert("Profil usaha dan foto sampul berhasil diperbarui!");
+    }
+  };
 
   // Handler Tambah Produk
   const handleAddProduct = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -343,29 +377,63 @@ export function OwnerDashboardClient({
             </p>
           </div>
 
-          {/* Profil UMKM Terdaftar & Tombol Jam Operasional */}
-          <div className="bg-white p-6 rounded-3xl border border-[#D8E5EB] shadow-xs space-y-3 flex flex-col justify-between">
-            <div className="space-y-1">
+          {/* Profil UMKM Terdaftar & Tombol Kelola Profil */}
+          <div className="bg-white p-6 rounded-3xl border border-[#D8E5EB] shadow-xs space-y-4 flex flex-col justify-between">
+            <div className="space-y-2">
               <span className="text-xs font-bold uppercase tracking-wider text-[#53707B]">
                 Nama Usaha Terdaftar
               </span>
-              <h3 className="text-lg font-extrabold text-[#00414F] truncate">
-                {umkm ? umkm.name : "Belum terbit"}
-              </h3>
-              <p className="text-xs text-[#53707B] truncate">
-                {umkm ? umkm.summary : "Silakan kirimkan pengajuan pendaftaran."}
-              </p>
+
+              <div className="flex items-center gap-3">
+                {umkm?.coverImage && (
+                  <div className="relative w-12 h-12 rounded-xl bg-[#E6F7FA] overflow-hidden shrink-0 border border-[#D8E5EB]">
+                    <Image
+                      src={umkm.coverImage}
+                      alt={umkm.name}
+                      fill
+                      className="object-cover"
+                      sizes="48px"
+                    />
+                  </div>
+                )}
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-lg font-extrabold text-[#00414F] truncate">
+                    {umkm ? umkm.name : "Belum terbit"}
+                  </h3>
+                  <p className="text-xs text-[#53707B] truncate">
+                    {umkm ? umkm.summary : "Silakan kirimkan pengajuan pendaftaran."}
+                  </p>
+                </div>
+              </div>
             </div>
 
             {umkm && (
-              <button
-                type="button"
-                onClick={() => setShowHoursModal(true)}
-                className="w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#F7FAFC] hover:bg-[#E6F7FA] text-[#006A82] text-xs font-bold border border-[#D8E5EB] transition-colors"
-              >
-                <Clock className="w-3.5 h-3.5 text-[#008BA9]" />
-                <span>⚙️ Atur Jam Operasional</span>
-              </button>
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileCoverImage(umkm?.coverImage || "");
+                    setProfileSummary(umkm?.summary || "");
+                    setProfileDescription(umkm?.description || "");
+                    setProfileError("");
+                    setShowProfileModal(true);
+                  }}
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#E6F7FA] hover:bg-[#D8E5EB] text-[#006A82] text-xs font-bold border border-[#008BA9]/20 transition-colors"
+                >
+                  <Camera className="w-3.5 h-3.5 text-[#008BA9]" />
+                  <span>Edit Profil & Foto Toko</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowHoursModal(true)}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#F7FAFC] hover:bg-[#E6F7FA] text-[#006A82] text-xs font-bold border border-[#D8E5EB] transition-colors shrink-0"
+                  title="Atur Jam Operasional"
+                >
+                  <Clock className="w-3.5 h-3.5 text-[#008BA9]" />
+                  <span className="hidden lg:inline">Jam Buka</span>
+                </button>
+              </div>
             )}
           </div>
         </div>
@@ -1034,6 +1102,125 @@ export function OwnerDashboardClient({
                   </>
                 )}
               </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 5: Edit Profil & Foto Sampul Toko */}
+      {showProfileModal && umkm && (
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs p-3 sm:p-6 flex items-center justify-center animate-in fade-in duration-200">
+          <div className="relative bg-white rounded-3xl border border-[#D8E5EB] max-w-lg w-full p-5 sm:p-7 shadow-2xl my-auto max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between border-b border-[#D8E5EB] pb-3 shrink-0">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-[#E6F7FA] text-[#008BA9] flex items-center justify-center">
+                  <Camera className="w-4 h-4" />
+                </div>
+                <h3 className="text-lg sm:text-xl font-bold text-[#00414F]">
+                  Edit Profil & Foto Toko
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowProfileModal(false)}
+                className="w-8 h-8 rounded-full bg-[#F7FAFC] hover:bg-[#EDF4F7] flex items-center justify-center text-[#53707B] hover:text-[#0F242A] font-bold text-base transition-colors"
+                aria-label="Tutup jendela edit profil"
+              >
+                ✕
+              </button>
+            </div>
+
+            {profileError && (
+              <div className="p-3 my-2 bg-red-50 border border-red-200 text-red-700 text-xs font-semibold rounded-xl shrink-0 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{profileError}</span>
+              </div>
+            )}
+
+            <div className="overflow-y-auto pr-1 sm:pr-2 pt-3 flex-1">
+              <form onSubmit={handleSaveProfile} className="space-y-4">
+                <input type="hidden" name="umkmId" value={umkm.id} />
+                <input type="hidden" name="coverImage" value={profileCoverImage} />
+
+                {/* Upload Foto Sampul Toko dari Galeri / Kamera HP */}
+                <div className="space-y-1">
+                  <ImageUploadPicker
+                    label="Foto Sampul / Tempat Usaha (Kamera / Galeri HP)"
+                    value={profileCoverImage}
+                    onChange={setProfileCoverImage}
+                    helperText="Pilih foto warung, spanduk, gerobak, atau tempat usaha Anda dari HP."
+                    uploadAction={uploadCoverImageAction}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                    Nama Usaha *
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    required
+                    defaultValue={umkm.name}
+                    placeholder="contoh: Tengkleng Punokawan"
+                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                    Ringkasan Singkat Usaha *
+                  </label>
+                  <input
+                    type="text"
+                    name="summary"
+                    required
+                    value={profileSummary}
+                    onChange={(e) => setProfileSummary(e.target.value)}
+                    placeholder="contoh: Aneka olahan tengkleng kambing empuk bumbu rempah warisan."
+                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className="block text-xs font-bold uppercase text-[#0F242A]">
+                    Cerita / Deskripsi Lengkap Usaha *
+                  </label>
+                  <textarea
+                    name="description"
+                    rows={4}
+                    required
+                    value={profileDescription}
+                    onChange={(e) => setProfileDescription(e.target.value)}
+                    placeholder="Jelaskan sejarah usaha, bahan baku pilihan, keunikan rasa..."
+                    className="w-full bg-[#F7FAFC] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9] focus:outline-none"
+                  />
+                </div>
+
+                <div className="pt-4 border-t border-[#D8E5EB] flex items-center justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowProfileModal(false)}
+                    className="py-2.5 px-4 rounded-xl border border-[#D8E5EB] text-xs font-bold text-[#0F242A] hover:bg-[#EDF4F7]"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmitting}
+                    className="py-2.5 px-6 rounded-xl bg-[#008BA9] hover:bg-[#006A82] text-white text-xs font-bold shadow-xs disabled:opacity-50 flex items-center gap-1.5"
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>Menyimpan...</span>
+                      </>
+                    ) : (
+                      <span>Simpan Pembaruan Profil</span>
+                    )}
+                  </button>
+                </div>
+              </form>
             </div>
           </div>
         </div>

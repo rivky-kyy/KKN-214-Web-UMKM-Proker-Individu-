@@ -5,6 +5,7 @@ import Image from "next/image";
 import { submitRegistrationAction, SubmitRegistrationData } from "@/domain/submissions/actions";
 import { formatRupiah, formatThousandSeparator } from "@/lib/utils/format";
 import { ImageUploadPicker } from "@/components/common/ImageUploadPicker";
+import { uploadCoverImageAction } from "@/domain/media/upload-actions";
 import Link from "next/link";
 import {
   User,
@@ -444,6 +445,22 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                   className="w-full bg-[#FBF7EE] border border-[#D8E5EB] rounded-xl p-3 text-sm text-[#0F242A] focus:bg-white focus:border-[#008BA9]"
                 />
               </div>
+
+              {/* Upload Foto Sampul / Tempat Usaha dari Galeri / Kamera */}
+              <div className="pt-2">
+                <ImageUploadPicker
+                  label="Foto Sampul / Tempat Usaha (Kamera / Galeri HP)"
+                  value={formData.umkm.coverImage}
+                  onChange={(uploadedUrl) =>
+                    setFormData({
+                      ...formData,
+                      umkm: { ...formData.umkm, coverImage: uploadedUrl },
+                    })
+                  }
+                  helperText="Unggah foto warung, spanduk, gerobak, plang nama, atau tempat produksi usaha Anda."
+                  uploadAction={uploadCoverImageAction}
+                />
+              </div>
             </div>
           </div>
         )}
@@ -712,9 +729,22 @@ export function RegistrationWizard({ categories, hamlets }: RegistrationWizardPr
                   <span className="text-xs text-[#53707B] block">Pemilik Usaha:</span>
                   <strong>{formData.owner.fullName}</strong> ({formData.owner.phone})
                 </div>
-                <div>
-                  <span className="text-xs text-[#53707B] block">Nama Usaha:</span>
-                  <strong>{formData.umkm.name}</strong>
+                <div className="flex items-center gap-3">
+                  {formData.umkm.coverImage && (
+                    <div className="relative w-12 h-12 rounded-xl overflow-hidden bg-gray-100 border border-[#D8E5EB] shrink-0">
+                      <Image
+                        src={formData.umkm.coverImage}
+                        alt={formData.umkm.name}
+                        fill
+                        className="object-cover"
+                        sizes="48px"
+                      />
+                    </div>
+                  )}
+                  <div>
+                    <span className="text-xs text-[#53707B] block">Nama Usaha:</span>
+                    <strong>{formData.umkm.name}</strong>
+                  </div>
                 </div>
               </div>
 

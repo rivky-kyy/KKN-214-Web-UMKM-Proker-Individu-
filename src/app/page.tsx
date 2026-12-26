@@ -84,7 +84,7 @@ export default async function HomePage() {
             <div className="pt-3 flex flex-wrap items-center justify-center gap-6 text-xs text-teal-100/90 font-medium">
               <div className="flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-300" />
-                <span>200+ UMKM Warga</span>
+                <span> UMKM Warga</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <PhoneCall className="w-4 h-4 text-amber-300" />

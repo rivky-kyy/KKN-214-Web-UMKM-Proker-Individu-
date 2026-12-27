@@ -147,7 +147,7 @@ export default async function HomePage() {
                 Produk Unggulan Desa
               </span>
               <h2 className="text-xl sm:text-3xl font-black leading-tight">
-                Dukung 200+ UMKM Warga Temon Wetan
+                Dukung UMKM Warga Temon Wetan
               </h2>
               <p className="text-xs sm:text-sm text-amber-100 max-w-md">
                 Hubungi penjual langsung via WhatsApp. Bebas komisi dan biaya perantara!
